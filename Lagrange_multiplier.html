@@ -44,7 +44,14 @@ ol{padding-left:22px;max-width:68ch}li{margin:6px 0}
 canvas{width:100%;max-width:520px;aspect-ratio:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:var(--muted);margin:10px 0}
 .sw{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px;
+  width:100%;
+  max-width:800px;
+}
 label{display:block;font-weight:600;margin:10px 0 2px}
 input[type=range]{width:100%;accent-color:var(--g)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}
@@ -73,23 +80,24 @@ details .eq{font-size:1rem}
 </header>
 <main>
 
+
 <section id="formula" role="tabpanel" aria-labelledby="t-formula">
   <h1>Lagrange’s Method</h1>
-  <p class="lead">Turn a constrained optimization problem into a system of equations by moving the constraints into the objective.</p>
+  <p class="lead">Turn a constrained optimization problem into a system of equations by incorporating the constraints into the objective function.</p>
 
   <h2>The problem</h2>
-  <p>Minimize <span class="f">f(<b>x</b>)</span> subject to equality constraints <span class="c">h<sub>i</sub>(<b>x</b>) = 0</span>, where <b>x</b> ∈ ℝ<sup>n</sup> and f, h<sub>i</sub> are real-valued functions.</p>
+  <p>Minimize <span class="f">f(<b>x</b>)</span> subject to equality constraints <span class="c">h<sub>i</sub>(<b>x</b>) = 0</span>, where <b>x</b> ∈ ℝ<sup>n</sup> and f and h<sub>i</sub> are real-valued functions.</p>
   <div class="eq"><span class="f">min f(<b>x</b>)</span> &nbsp; subject to &nbsp; <span class="c">h<sub>i</sub>(<b>x</b>) = 0 : &nbsp;i = 1, …, m</span></div>
 
   <h2>The Lagrangian</h2>
-  <p>Constraints often make a problem hard. Lagrange’s idea is to convert them into <em>costs</em>. Add one extra variable π<sub>i</sub> (a <em>Lagrange multiplier</em>) for each constraint:</p>
+  <p>Lagrange’s idea is to incorporate the constraints into the objective function using additional variables. Add one extra variable π<sub>i</sub> (a <em>Lagrange multiplier</em>) for each constraint:</p>
   <div class="eq g"><i>L</i>(<b>x</b>, <b>π</b>) ≡ <span class="f">f(<b>x</b>)</span> − Σ<sub>i=1…m</sub> π<sub>i</sub> <span class="c">h<sub>i</sub>(<b>x</b>)</span></div>
-  <p>The optimizer minimizes <i>L</i> over <b>x</b> and is no longer forced to satisfy h<sub>i</sub>(<b>x</b>) = 0. An adversary controls <b>π</b> and wants <i>L</i> to be large.</p>
-  <p>If <b>x</b>* is optimal, the optimizer can set <b>x</b> = <b>x</b>* and get <i>L</i> = f(<b>x</b>*) no matter what π the adversary picks. A smart adversary picks π so the optimizer cannot do better than f(<b>x</b>*). Such a standoff is a saddlepoint.</p>
+  <p>The optimizer minimizes <i>L</i> over <b>x</b>, while an adversary chooses <b>π</b> to maximize <i>L</i>. The multipliers are unrestricted because the constraints are equalities.</p>
+  <p>If <b>x</b>* is an optimal feasible solution, the optimizer can set <b>x</b> = <b>x</b>* and obtain <i>L</i> = f(<b>x</b>*) regardless of the adversary's choice of <b>π</b>. If a suitable multiplier exists that prevents the optimizer from achieving a lower value, the two reach a standoff called a saddlepoint.</p>
 
-  <div class="def"><b>Definition (Saddlepoint).</b> (<b>x̄</b>, <b>π̄</b>) is a saddlepoint of <i>L</i> if for all <b>x</b> and all <b>π</b>:
+  <div class="def"><b>Definition (Saddlepoint).</b> (<b>x̄</b>, <b>π̄</b>) is a saddlepoint of <i>L</i> if, for all <b>x</b> and all <b>π</b>:
     <div class="eq" style="margin:8px 0"><i>L</i>(<b>x̄</b>, <b>π</b>) ≤ <i>L</i>(<b>x̄</b>, <b>π̄</b>) ≤ <i>L</i>(<b>x</b>, <b>π̄</b>)</div>
-    The optimizer cannot lower <i>L</i> by moving <b>x</b>, and the adversary cannot raise it by moving <b>π</b>.</div>
+    The optimizer cannot lower <i>L</i> by changing <b>x</b>, and the adversary cannot increase it by changing <b>π</b>. A saddlepoint does not necessarily exist for every constrained optimization problem.</div>
 
   <h2>Algorithm: Lagrange’s method</h2>
   <ol>
@@ -97,21 +105,23 @@ details .eq{font-size:1rem}
     <li>Form <i>L</i>(<b>x</b>, <b>π</b>) = f(<b>x</b>) − Σ π<sub>i</sub> h<sub>i</sub>(<b>x</b>).</li>
     <li>Solve ∇<i>L</i>(<b>x</b>, <b>π</b>) = 0 for <b>x</b> and <b>π</b>. This means ∂<i>L</i>/∂x<sub>j</sub> = 0 for every j, and ∂<i>L</i>/∂π<sub>i</sub> = −h<sub>i</sub>(<b>x</b>) = 0, so the constraints come back.</li>
   </ol>
-  <p>The x-part of the equations says <span class="f">∇f(<b>x</b>)</span> = Σ π<sub>i</sub> <span class="c">∇h<sub>i</sub>(<b>x</b>)</span>: the gradients are parallel. The next two tabs show this picture.</p>
+  <p>These equations provide candidate optimal solutions. Under a suitable constraint qualification, such as linear independence of the constraint gradients, they are necessary conditions for a regular local optimum. Additional analysis, such as checking second-order conditions or establishing convexity, is needed to determine whether a candidate is truly optimal.</p>
+  <p>The x-part of the equations says <span class="f">∇f(<b>x</b>)</span> = Σ π<sub>i</sub> <span class="c">∇h<sub>i</sub>(<b>x</b>)</span>: the objective gradient is a linear combination of the constraint gradients. In the special case of a single constraint, the two gradients are parallel. The next two tabs illustrate this geometrically.</p>
 
   <h2>What does π mean?</h2>
-  <div class="def"><b>Definition (Cost of enforcing a constraint).</b> Let v* be the optimal value. If h<sub>i</sub>(<b>x</b>) = 0 is changed to h<sub>i</sub>(<b>x</b>) = ε and the new optimal value is v*(ε), the cost of enforcing the constraint is
-    <div class="eq" style="margin:8px 0">lim<sub>ε→0</sub> [ v*(ε) − v* ] / ε</div></div>
-  <div class="note"><b>Theorem.</b> If Lagrange’s method finds a saddlepoint (<b>x̄</b>, <b>π̄</b>), then <b>x̄</b> is an optimal solution and each π̄<sub>i</sub> equals the cost of enforcing constraint h<sub>i</sub>(<b>x</b>) = 0 at <b>x̄</b>.</div>
+  <div class="def"><b>Definition (Marginal cost of a constraint).</b> Let v* be the optimal value. If the i-th constraint h<sub>i</sub>(<b>x</b>) = 0 is changed to h<sub>i</sub>(<b>x</b>) = ε, while all other constraints remain unchanged, and the new optimal value is v*(ε), the marginal change in the optimal value is
+    <div class="eq" style="margin:8px 0">lim<sub>ε→0</sub> [ v*(ε) − v* ] / ε</div>
+    provided the limit exists.</div>
+  <div class="note"><b>Theorem.</b> If the Lagrangian has a saddlepoint (<b>x̄</b>, <b>π̄</b>), then <b>x̄</b> is a globally optimal solution. Furthermore, if the optimal-value function is differentiable with respect to the perturbed constraint right-hand sides and the usual sensitivity conditions hold, each multiplier π̄<sub>i</sub> equals the marginal change in the optimal objective value when the corresponding constraint is perturbed.</div>
 
   <h2>Simple example: the rectangle</h2>
-  <p>Maximize the area x<sub>1</sub>x<sub>2</sub> of a rectangle whose perimeter is 100, so 2x<sub>1</sub> + 2x<sub>2</sub> = 100. (This is a maximization. It is the same as minimizing −x<sub>1</sub>x<sub>2</sub>, and the method works unchanged.)</p>
-  <div class="eq"><i>L</i>(x<sub>1</sub>, x<sub>2</sub>, π<sub>1</sub>) = x<sub>1</sub>x<sub>2</sub> − π<sub>1</sub>(2x<sub>1</sub> + 2x<sub>2</sub> − 100)<br>
+<p>Maximize the area x<sub>1</sub>x<sub>2</sub> of a rectangle whose perimeter is 100, so 2x<sub>1</sub> + 2x<sub>2</sub> = 100. The general formulation above is a minimization problem, but the same first-order conditions apply to maximization (equivalently, minimize −x<sub>1</sub>x<sub>2</sub>). Here they give a <em>candidate</em> only: at π<sub>1</sub> = 12.5, <i>L</i> = (x<sub>1</sub> − 25)(x<sub>2</sub> − 25) + 625 is a saddle in <b>x</b>, so this problem has no Lagrangian saddlepoint and the Theorem above does not apply. We confirm optimality directly: substituting x<sub>2</sub> = 50 − x<sub>1</sub> gives x<sub>1</sub>(50 − x<sub>1</sub>), a concave function maximized at x<sub>1</sub> = 25.</p>  <div class="eq"><i>L</i>(x<sub>1</sub>, x<sub>2</sub>, π<sub>1</sub>) = x<sub>1</sub>x<sub>2</sub> − π<sub>1</sub>(2x<sub>1</sub> + 2x<sub>2</sub> − 100)<br>
   ∇<i>L</i> = ( x<sub>2</sub> − 2π<sub>1</sub>, &nbsp;x<sub>1</sub> − 2π<sub>1</sub>, &nbsp;−(2x<sub>1</sub> + 2x<sub>2</sub> − 100) ) = 0</div>
   <p>The first two equations give x<sub>1</sub> = x<sub>2</sub> = 2π<sub>1</sub>, a square. The third gives 8π<sub>1</sub> = 100, so</p>
-  <div class="eq">x<sub>1</sub> = x<sub>2</sub> = 25, &nbsp; π<sub>1</sub> = 12.5, &nbsp; area = 625</div>
-  <div class="note"><b>Meaning of π<sub>1</sub> = 12.5:</b> the cost of enforcing the perimeter constraint is 12.5. If the perimeter grows by d, the best area grows by about 12.5d. Exactly, it is (25 + d/4)² = 625 + 12.5d + d²/16.</div>
+  <div class="eq">x<sub>1</sub> = x<sub>2</sub> = 25, &nbsp; π<sub>1</sub> = 12.5, &nbsp; maximum area = 625</div>
+<b>Meaning of π<sub>1</sub> = 12.5:</b> The best area for perimeter P is (P/4)² = P²/16, whose derivative at P = 100 is P/8 = 12.5. So the multiplier measures the marginal increase in the maximum area when the perimeter increases by one unit (checked here directly from this value function, not from the saddlepoint theorem).
 </section>
+
 
 <section id="example" role="tabpanel" aria-labelledby="t-example" hidden>
   <h1>See it in 2D</h1>
@@ -124,6 +134,7 @@ details .eq{font-size:1rem}
         <span><span class="sw" style="border-color:var(--g)"></span>Constraint h = 0</span>
         <span><span class="sw" style="border-color:var(--f)"></span>∇f</span>
         <span><span class="sw" style="border-color:var(--g)"></span>∇h</span>
+        <span>Arrows show direction only (fixed length)</span>
       </div>
       <p>Each blue hyperbola is a set of rectangles with the same area. The orange line holds all rectangles with perimeter 100.</p>
       <p>At the optimum (25, 25), the line touches a level curve without crossing it. There ∇f = (25, 25) and ∇h = (2, 2), so ∇f = π ∇h with π = 12.5, which is exactly what ∇<i>L</i> = 0 requires.</p>
@@ -132,31 +143,41 @@ details .eq{font-size:1rem}
   </div>
 </section>
 
+
 <section id="interact" role="tabpanel" aria-labelledby="t-interact" hidden>
   <h1>Try it yourself</h1>
-  <p class="lead">Drag the point along the constraint line, or change the perimeter. Watch ∇f and ∇h line up, and see how the best area responds to the perimeter.</p>
+  <p class="lead">Drag the point along the constraint line, or change the perimeter. Watch ∇f and ∇h become parallel at the optimum, and see how the best area responds to changes in the perimeter. Arrows show direction only; their lengths are fixed.</p>
+
   <div class="wrap two">
     <canvas id="cv2" aria-label="Interactive constraint line with a draggable point and gradient arrows"></canvas>
+
     <div class="panel">
       <label for="pos">Position on the line: x<sub>1</sub> = <span id="posv"></span></label>
       <input id="pos" type="range" min="0" max="100" step="0.5" value="20">
+
       <label for="per">Perimeter P: <span id="perv"></span></label>
-      <input id="per" type="range" min="60" max="140" step="2" value="100">
+      <input id="per" type="range" min="60" max="140" step="1" value="100">
+
       <table>
         <tr><td>Point (x<sub>1</sub>, x<sub>2</sub>)</td><td id="o-p"></td></tr>
         <tr><td>Area f = x<sub>1</sub>x<sub>2</sub></td><td id="o-f"></td></tr>
         <tr><td>∇f</td><td id="o-gf"></td></tr>
         <tr><td>∇h</td><td id="o-gg"></td></tr>
-        <tr><td>Best π for ∇f ≈ π∇h</td><td id="o-l"></td></tr>
-        <tr><td>Leftover |∇f − π∇h|</td><td id="o-res"></td></tr>
+        <tr><td>Componentwise ∇f ÷ ∇h</td><td id="o-l"></td></tr>
+        <tr><td>Residual |∇f − π∇h|</td><td id="o-res"></td></tr>
         <tr><td>Best possible area (P/4)²</td><td id="o-best"></td></tr>
-        <tr><td>Cost of enforcing, π* = P/8</td><td id="o-cost"></td></tr>
+        <tr><td>Marginal value, π* = P/8</td><td id="o-cost"></td></tr>
       </table>
+
       <div class="status" id="status"></div>
     </div>
   </div>
-  <div class="note">Try P = 100, then P = 101. The best area goes from 625 to 637.56, a gain of about 12.5, which is π*.</div>
+
+  <!-- <div class="note">
+    Try P = 100, then P = 101. The best area increases from 625 to 637.5625, a gain of 12.5625. The multiplier at P = 100 is π* = 12.5, which predicts an approximate increase of 12.5 for a one-unit increase in the perimeter.
+  </div> -->
 </section>
+
 
 <section id="exercises" role="tabpanel" aria-labelledby="t-exercises" hidden>
   <h1>Exercises</h1>
@@ -245,37 +266,130 @@ var cv1=document.getElementById('cv1');
 function draw1(){draw(cv1,100,[{x:25,y:25,label:'optimum: \u03c0 = 12.5'},{x:10,y:40,label:'not optimal'}],625);}
 
 // ---- Tab 3
-var cv2=document.getElementById('cv2'),pos=document.getElementById('pos'),per=document.getElementById('per');
-function f2(n){return (Math.abs(n)<0.005?0:n).toFixed(2)}
-function pt(){var P=+per.value,x=+pos.value/100*P/2;return {P:P,x:x,y:P/2-x};}
-function draw2(){
-  var q=pt(),x=q.x,y=q.y,P=q.P;
-  draw(cv2,P,[{x:x,y:y}],x*y);
-  var gf=[y,x],gg=[2,2],pi=(gf[0]*gg[0]+gf[1]*gg[1])/8;
-  var res=Math.hypot(gf[0]-pi*gg[0],gf[1]-pi*gg[1]);
-  document.getElementById('posv').textContent=f2(x);
-  document.getElementById('perv').textContent=P;
-  document.getElementById('o-p').textContent='('+f2(x)+', '+f2(y)+')';
-  document.getElementById('o-f').textContent=f2(x*y);
-  document.getElementById('o-gf').textContent='('+f2(gf[0])+', '+f2(gf[1])+')';
-  document.getElementById('o-gg').textContent='(2, 2)';
-  document.getElementById('o-l').textContent=f2(pi);
-  document.getElementById('o-res').textContent=f2(res);
-  document.getElementById('o-best').textContent=f2(P*P/16);
-  document.getElementById('o-cost').textContent=f2(P/8);
-  var st=document.getElementById('status'),near=res<1;
-  st.className='status'+(near?' on':'');
-  st.textContent=near?'Gradients are parallel: constrained maximum, area = '+f2(x*y)+', \u03c0 = '+f2(pi):'Not parallel yet, so the area can still increase along the line.';
+
+var cv2 = document.getElementById('cv2'),
+    pos = document.getElementById('pos'),
+    per = document.getElementById('per');
+
+function f2(n) {
+  return (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 }
-function fromPointer(e){
-  var b=cv2.getBoundingClientRect(),W=b.width,pad=30*W/cv2.width*(window.devicePixelRatio||1),S=(W-pad*1.6)/M,P=+per.value;
-  var x=(e.clientX-b.left-pad)/S;x=Math.max(0,Math.min(P/2,x));pos.value=x/(P/2)*100;draw2();
+
+function pt() {
+  var P = +per.value;
+  var x = (+pos.value / 100) * P / 2;
+  return { P: P, x: x, y: P / 2 - x };
 }
-var dragging=false;
-cv2.addEventListener('pointerdown',function(e){dragging=true;cv2.setPointerCapture(e.pointerId);fromPointer(e)});
-cv2.addEventListener('pointermove',function(e){if(dragging)fromPointer(e)});
-cv2.addEventListener('pointerup',function(){dragging=false});
-pos.addEventListener('input',draw2);per.addEventListener('input',draw2);
+
+function draw2() {
+  var q = pt(),
+      x = q.x,
+      y = q.y,
+      P = q.P;
+
+  draw(cv2, P, [{ x: x, y: y }], x * y);
+
+  // Objective and constraint gradients
+  var gf = [y, x],
+      gg = [2, 2];
+
+  // Least-squares projection: best-fit multiplier
+  var pi = (gf[0] * gg[0] + gf[1] * gg[1]) /
+           (gg[0] * gg[0] + gg[1] * gg[1]);
+
+  // Residual measuring how far the gradients are from being parallel
+  var res = Math.hypot(
+    gf[0] - pi * gg[0],
+    gf[1] - pi * gg[1]
+  );
+
+  // Update displayed values
+  document.getElementById('posv').textContent = f2(x);
+  document.getElementById('perv').textContent = P;
+  document.getElementById('o-p').textContent =
+    '(' + f2(x) + ', ' + f2(y) + ')';
+
+  document.getElementById('o-f').textContent = f2(x * y);
+
+  document.getElementById('o-gf').textContent =
+    '(' + f2(gf[0]) + ', ' + f2(gf[1]) + ')';
+
+  document.getElementById('o-gg').textContent = '(2, 2)';
+  document.getElementById('o-l').textContent = '(' + f2(y / 2) + ', ' + f2(x / 2) + ')';
+  document.getElementById('o-res').textContent = f2(res);
+  document.getElementById('o-best').textContent = f2(P * P / 16);
+  document.getElementById('o-cost').textContent = f2(P / 8);
+
+  // Update status
+  var st = document.getElementById('status');
+
+  // Check whether the point is approximately at the optimum
+  var xStar = P / 4;
+  var near = Math.abs(x - xStar) < 0.05;
+
+  st.className = 'status' + (near ? ' on' : '');
+
+  if (near) {
+    st.textContent =
+      'Gradients are approximately parallel: near the constrained maximum. ' +
+      'Area = ' + f2(x * y) +
+      ', π = ' + f2(pi) + '.';
+  } else {
+    st.textContent =
+      'Gradients are not parallel yet, so the point is not at the constrained maximum. ' +
+      'Moving toward x₁ = ' + f2(xStar) +
+      ' increases the area.';
+  }
+}
+
+// Convert pointer position into a point on the constraint line
+function fromPointer(e) {
+  var b = cv2.getBoundingClientRect(),
+      W = b.width,
+      pad = 30 * W / cv2.width * (window.devicePixelRatio || 1),
+      S = (W - pad * 1.6) / M,
+      P = +per.value;
+
+  if (S <= 0 || P <= 0) return;
+
+  var x = (e.clientX - b.left - pad) / S;
+
+  x = Math.max(0, Math.min(P / 2, x));
+
+  pos.value = x / (P / 2) * 100;
+
+  draw2();
+}
+
+// Pointer interaction
+var dragging = false;
+
+cv2.addEventListener('pointerdown', function(e) {
+  dragging = true;
+  cv2.setPointerCapture(e.pointerId);
+  fromPointer(e);
+});
+
+cv2.addEventListener('pointermove', function(e) {
+  if (dragging) fromPointer(e);
+});
+
+cv2.addEventListener('pointerup', function() {
+  dragging = false;
+});
+
+cv2.addEventListener('pointercancel', function() {
+  dragging = false;
+});
+
+cv2.addEventListener('lostpointercapture', function() {
+  dragging = false;
+});
+
+// Slider interaction
+pos.addEventListener('input', draw2);
+per.addEventListener('input', draw2);
+
 
 // ---- Tab 4
 document.querySelectorAll('.ex').forEach(function(box){
