@@ -7,14 +7,14 @@
 <style>
 :root{
   --bg:#f3f6f8;--surface:#fff;--ink:#172433;--muted:#566677;--line:#d3dce3;
-  --f:#1b6ab0;--g:#cf4309;--ok:#17803d;--code:#eaf0f5;
+  --f:#1b6ab0;--g:#cf4309;--ok:#17803d;--bad:#b42318;--code:#eaf0f5;
   color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e1620;--surface:#16212c;--ink:#e6edf3;--muted:#93a4b4;--line:#2a3a48;
-  --f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--code:#1d2b38;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1620;--surface:#16212c;--ink:#e6edf3;--muted:#93a4b4;--line:#2a3a48;--f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--code:#1d2b38;color-scheme:dark}
+  --f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--bad:#ff7b72;--code:#1d2b38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1620;--surface:#16212c;--ink:#e6edf3;--muted:#93a4b4;--line:#2a3a48;--f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--bad:#ff7b72;--code:#1d2b38;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -36,6 +36,9 @@ p{margin:8px 0;max-width:68ch}
 .f{color:var(--f);font-weight:600}.c{color:var(--g);font-weight:600}
 ol{padding-left:22px;max-width:68ch}li{margin:6px 0}
 .note{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 16px;margin:16px 0;max-width:68ch}
+.def{border:2px solid var(--ink);background:var(--surface);border-radius:6px;padding:10px 16px;margin:14px 0;max-width:68ch}
+.ex{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 18px;margin:18px 0}
+.ex h3{margin:0 0 6px;font:700 1.1rem/1.3 ui-serif,Georgia,serif}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:760px){.wrap.two{grid-template-columns:minmax(0,520px) 1fr}}
 canvas{width:100%;max-width:520px;aspect-ratio:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
@@ -48,214 +51,248 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;marg
 td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
 .status{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600}
 .status.on{border-color:var(--ok);color:var(--ok)}
+.answer{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.answer input{flex:1 1 140px;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.answer input:focus-visible,.answer button:focus-visible,summary:focus-visible{outline:2px solid var(--f);outline-offset:2px}
+.answer button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:8px;background:var(--g);color:#fff;cursor:pointer}
+.fb{min-height:1.6em;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--f)}
+details .eq{font-size:1rem}
 </style>
 </head>
 <body>
 <header>
   <div class="bar" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" id="t-formula" aria-controls="formula" aria-selected="true">The formula</button>
+    <button class="tab" role="tab" id="t-formula" aria-controls="formula" aria-selected="true">Definition</button>
     <button class="tab" role="tab" id="t-example" aria-controls="example" aria-selected="false">2D example</button>
     <button class="tab" role="tab" id="t-interact" aria-controls="interact" aria-selected="false">Try it</button>
+    <button class="tab" role="tab" id="t-exercises" aria-controls="exercises" aria-selected="false">Exercises</button>
   </div>
 </header>
 <main>
 
 <section id="formula" role="tabpanel" aria-labelledby="t-formula">
-  <h1>Lagrange Multipliers</h1>
-  <p class="lead">A method for finding the highest or lowest value of a function while staying on a constraint.</p>
+  <h1>Lagrange’s Method</h1>
+  <p class="lead">Turn a constrained optimization problem into a system of equations by moving the constraints into the objective.</p>
 
   <h2>The problem</h2>
-  <p>Find the extreme values of <span class="f">f(x, y)</span> among the points that satisfy <span class="c">g(x, y) = 0</span>.</p>
-  <div class="eq"><span class="f">optimize f(x, y)</span> &nbsp; subject to &nbsp; <span class="c">g(x, y) = 0</span></div>
-
-  <h2>The key idea</h2>
-  <p>Walk along the constraint curve. At a constrained maximum or minimum you can’t improve f by sliding along the curve, so the level curve of f just touches the constraint there. Two curves that touch share a tangent, which means their gradients point along the same line:</p>
-  <div class="eq"><span class="f">∇f</span> = λ <span class="c">∇g</span></div>
-  <p>The number λ (the Lagrange multiplier) is the scaling factor between the two gradients. It can be positive, negative or zero.</p>
+  <p>Minimize <span class="f">f(<b>x</b>)</span> subject to equality constraints <span class="c">h<sub>i</sub>(<b>x</b>) = 0</span>, where <b>x</b> ∈ ℝ<sup>n</sup> and f, h<sub>i</sub> are real-valued functions.</p>
+  <div class="eq"><span class="f">min f(<b>x</b>)</span> &nbsp; subject to &nbsp; <span class="c">h<sub>i</sub>(<b>x</b>) = 0 : &nbsp;i = 1, …, m</span></div>
 
   <h2>The Lagrangian</h2>
-  <p>Bundle everything into one function and look for its critical points:</p>
-  <div class="eq g"><i>L</i>(x, y, λ) = <span class="f">f(x, y)</span> − λ <span class="c">g(x, y)</span></div>
-  <div class="eq">∂<i>L</i>/∂x = f<sub>x</sub> − λ g<sub>x</sub> = 0<br>
-  ∂<i>L</i>/∂y = f<sub>y</sub> − λ g<sub>y</sub> = 0<br>
-  ∂<i>L</i>/∂λ = −g(x, y) = 0</div>
-  <p>The first two equations say ∇f = λ∇g. The third gives back the constraint.</p>
+  <p>Constraints often make a problem hard. Lagrange’s idea is to convert them into <em>costs</em>. Add one extra variable π<sub>i</sub> (a <em>Lagrange multiplier</em>) for each constraint:</p>
+  <div class="eq g"><i>L</i>(<b>x</b>, <b>π</b>) ≡ <span class="f">f(<b>x</b>)</span> − Σ<sub>i=1…m</sub> π<sub>i</sub> <span class="c">h<sub>i</sub>(<b>x</b>)</span></div>
+  <p>The optimizer minimizes <i>L</i> over <b>x</b> and is no longer forced to satisfy h<sub>i</sub>(<b>x</b>) = 0. An adversary controls <b>π</b> and wants <i>L</i> to be large.</p>
+  <p>If <b>x</b>* is optimal, the optimizer can set <b>x</b> = <b>x</b>* and get <i>L</i> = f(<b>x</b>*) no matter what π the adversary picks. A smart adversary picks π so the optimizer cannot do better than f(<b>x</b>*). Such a standoff is a saddlepoint.</p>
 
-  <h2>Recipe</h2>
+  <div class="def"><b>Definition (Saddlepoint).</b> (<b>x̄</b>, <b>π̄</b>) is a saddlepoint of <i>L</i> if for all <b>x</b> and all <b>π</b>:
+    <div class="eq" style="margin:8px 0"><i>L</i>(<b>x̄</b>, <b>π</b>) ≤ <i>L</i>(<b>x̄</b>, <b>π̄</b>) ≤ <i>L</i>(<b>x</b>, <b>π̄</b>)</div>
+    The optimizer cannot lower <i>L</i> by moving <b>x</b>, and the adversary cannot raise it by moving <b>π</b>.</div>
+
+  <h2>Algorithm: Lagrange’s method</h2>
   <ol>
-    <li>Write the constraint as g(x, y) = 0.</li>
-    <li>Compute ∇f and ∇g.</li>
-    <li>Solve ∇f = λ∇g together with g = 0 for x, y and λ.</li>
-    <li>Evaluate f at every solution. The largest value is the constrained maximum and the smallest is the constrained minimum.</li>
+    <li>Write each constraint as h<sub>i</sub>(<b>x</b>) = 0.</li>
+    <li>Form <i>L</i>(<b>x</b>, <b>π</b>) = f(<b>x</b>) − Σ π<sub>i</sub> h<sub>i</sub>(<b>x</b>).</li>
+    <li>Solve ∇<i>L</i>(<b>x</b>, <b>π</b>) = 0 for <b>x</b> and <b>π</b>. This means ∂<i>L</i>/∂x<sub>j</sub> = 0 for every j, and ∂<i>L</i>/∂π<sub>i</sub> = −h<sub>i</sub>(<b>x</b>) = 0, so the constraints come back.</li>
   </ol>
+  <p>The x-part of the equations says <span class="f">∇f(<b>x</b>)</span> = Σ π<sub>i</sub> <span class="c">∇h<sub>i</sub>(<b>x</b>)</span>: the gradients are parallel. The next two tabs show this picture.</p>
 
-  <h2>Worked example</h2>
-  <p>Extremize f(x, y) = xy on the circle g(x, y) = x² + y² − r² = 0.</p>
-  <div class="eq">∇f = (y, x) &nbsp;&nbsp; ∇g = (2x, 2y)<br>
-  y = 2λx &nbsp;and&nbsp; x = 2λy &nbsp;⇒&nbsp; y = 4λ²y<br>
-  So λ = ±½, which gives y = ±x.</div>
-  <p>Putting y = x on the circle gives x = ±r/√2 and f = r²/2, the maximum (λ = ½). Putting y = −x gives f = −r²/2, the minimum (λ = −½).</p>
-  <div class="note">Bonus meaning: if the constraint is g(x, y) = c, then λ tells you how fast the best value of f changes as you move the constraint, d f* / dc = λ.</div>
+  <h2>What does π mean?</h2>
+  <div class="def"><b>Definition (Cost of enforcing a constraint).</b> Let v* be the optimal value. If h<sub>i</sub>(<b>x</b>) = 0 is changed to h<sub>i</sub>(<b>x</b>) = ε and the new optimal value is v*(ε), the cost of enforcing the constraint is
+    <div class="eq" style="margin:8px 0">lim<sub>ε→0</sub> [ v*(ε) − v* ] / ε</div></div>
+  <div class="note"><b>Theorem.</b> If Lagrange’s method finds a saddlepoint (<b>x̄</b>, <b>π̄</b>), then <b>x̄</b> is an optimal solution and each π̄<sub>i</sub> equals the cost of enforcing constraint h<sub>i</sub>(<b>x</b>) = 0 at <b>x̄</b>.</div>
+
+  <h2>Simple example: the rectangle</h2>
+  <p>Maximize the area x<sub>1</sub>x<sub>2</sub> of a rectangle whose perimeter is 100, so 2x<sub>1</sub> + 2x<sub>2</sub> = 100. (This is a maximization. It is the same as minimizing −x<sub>1</sub>x<sub>2</sub>, and the method works unchanged.)</p>
+  <div class="eq"><i>L</i>(x<sub>1</sub>, x<sub>2</sub>, π<sub>1</sub>) = x<sub>1</sub>x<sub>2</sub> − π<sub>1</sub>(2x<sub>1</sub> + 2x<sub>2</sub> − 100)<br>
+  ∇<i>L</i> = ( x<sub>2</sub> − 2π<sub>1</sub>, &nbsp;x<sub>1</sub> − 2π<sub>1</sub>, &nbsp;−(2x<sub>1</sub> + 2x<sub>2</sub> − 100) ) = 0</div>
+  <p>The first two equations give x<sub>1</sub> = x<sub>2</sub> = 2π<sub>1</sub>, a square. The third gives 8π<sub>1</sub> = 100, so</p>
+  <div class="eq">x<sub>1</sub> = x<sub>2</sub> = 25, &nbsp; π<sub>1</sub> = 12.5, &nbsp; area = 625</div>
+  <div class="note"><b>Meaning of π<sub>1</sub> = 12.5:</b> the cost of enforcing the perimeter constraint is 12.5. If the perimeter grows by d, the best area grows by about 12.5d. Exactly, it is (25 + d/4)² = 625 + 12.5d + d²/16.</div>
 </section>
 
 <section id="example" role="tabpanel" aria-labelledby="t-example" hidden>
   <h1>See it in 2D</h1>
-  <p class="lead">Maximize and minimize f(x, y) = xy on the circle x² + y² = r².</p>
+  <p class="lead">Maximize f = x<sub>1</sub>x<sub>2</sub> subject to h(<b>x</b>) = 2x<sub>1</sub> + 2x<sub>2</sub> − 100 = 0.</p>
   <div class="wrap two">
-    <canvas id="cv1" aria-label="Contours of xy with the constraint circle and the four extreme points"></canvas>
+    <canvas id="cv1" aria-label="Level curves of x1 times x2, the constraint line, and the gradients at the optimum (25,25) and at a non-optimal point (10,40)"></canvas>
     <div>
       <div class="legend">
         <span><span class="sw" style="border-color:var(--f);opacity:.55"></span>Level curves of f</span>
-        <span><span class="sw" style="border-color:var(--g)"></span>Constraint circle</span>
+        <span><span class="sw" style="border-color:var(--g)"></span>Constraint h = 0</span>
         <span><span class="sw" style="border-color:var(--f)"></span>∇f</span>
-        <span><span class="sw" style="border-color:var(--g)"></span>∇g</span>
+        <span><span class="sw" style="border-color:var(--g)"></span>∇h</span>
       </div>
-      <p>Each blue hyperbola is a set of points where xy has one fixed value. Moving along the circle, you cross different level curves and f rises and falls.</p>
-      <p>At the four marked points the circle and a level curve touch without crossing. There, ∇f and ∇g line up: the same direction at the maxima (λ = ½) and opposite directions at the minima (λ = −½).</p>
-      <p>Everywhere else, the circle cuts through a level curve, so you could still move along the circle to a higher or lower value.</p>
+      <p>Each blue hyperbola is a set of rectangles with the same area. The orange line holds all rectangles with perimeter 100.</p>
+      <p>At the optimum (25, 25), the line touches a level curve without crossing it. There ∇f = (25, 25) and ∇h = (2, 2), so ∇f = π ∇h with π = 12.5, which is exactly what ∇<i>L</i> = 0 requires.</p>
+      <p>At (10, 40) the line cuts through a level curve and the gradients point in different directions. Sliding along the line toward the square raises the area.</p>
     </div>
   </div>
 </section>
 
 <section id="interact" role="tabpanel" aria-labelledby="t-interact" hidden>
   <h1>Try it yourself</h1>
-  <p class="lead">Drag the point around the circle, or use the sliders. Watch for the moment ∇f and ∇g line up.</p>
+  <p class="lead">Drag the point along the constraint line, or change the perimeter. Watch ∇f and ∇h line up, and see how the best area responds to the perimeter.</p>
   <div class="wrap two">
-    <canvas id="cv2" aria-label="Interactive circle with a draggable point and gradient arrows"></canvas>
+    <canvas id="cv2" aria-label="Interactive constraint line with a draggable point and gradient arrows"></canvas>
     <div class="panel">
-      <label for="ang">Position on circle: <span id="angv"></span></label>
-      <input id="ang" type="range" min="0" max="360" step="0.5" value="20">
-      <label for="rad">Circle radius r: <span id="radv"></span></label>
-      <input id="rad" type="range" min="1" max="2.6" step="0.1" value="2">
+      <label for="pos">Position on the line: x<sub>1</sub> = <span id="posv"></span></label>
+      <input id="pos" type="range" min="0" max="100" step="0.5" value="20">
+      <label for="per">Perimeter P: <span id="perv"></span></label>
+      <input id="per" type="range" min="60" max="140" step="2" value="100">
       <table>
-        <tr><td>Point (x, y)</td><td id="o-p"></td></tr>
-        <tr><td>f(x, y) = xy</td><td id="o-f"></td></tr>
+        <tr><td>Point (x<sub>1</sub>, x<sub>2</sub>)</td><td id="o-p"></td></tr>
+        <tr><td>Area f = x<sub>1</sub>x<sub>2</sub></td><td id="o-f"></td></tr>
         <tr><td>∇f</td><td id="o-gf"></td></tr>
-        <tr><td>∇g</td><td id="o-gg"></td></tr>
-        <tr><td>Best λ for ∇f ≈ λ∇g</td><td id="o-l"></td></tr>
-        <tr><td>Leftover |∇f − λ∇g|</td><td id="o-res"></td></tr>
+        <tr><td>∇h</td><td id="o-gg"></td></tr>
+        <tr><td>Best π for ∇f ≈ π∇h</td><td id="o-l"></td></tr>
+        <tr><td>Leftover |∇f − π∇h|</td><td id="o-res"></td></tr>
+        <tr><td>Best possible area (P/4)²</td><td id="o-best"></td></tr>
+        <tr><td>Cost of enforcing, π* = P/8</td><td id="o-cost"></td></tr>
       </table>
       <div class="status" id="status"></div>
     </div>
+  </div>
+  <div class="note">Try P = 100, then P = 101. The best area goes from 625 to 637.56, a gain of about 12.5, which is π*.</div>
+</section>
+
+<section id="exercises" role="tabpanel" aria-labelledby="t-exercises" hidden>
+  <h1>Exercises</h1>
+  <p class="lead">Type your answer, press Check (or Enter), then open the detailed answer to compare your work.</p>
+
+  <div class="ex" data-ans="8">
+    <h3>Exercise 1</h3>
+    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + x<sub>2</sub>² subject to h(<b>x</b>) = x<sub>1</sub> + x<sub>2</sub> − 4 = 0.</p>
+    <p><b>What is the optimal objective value f(<b>x</b>*)?</b></p>
+    <div class="answer"><input type="number" step="any" inputmode="decimal" aria-label="Answer to exercise 1" placeholder="Your answer"><button type="button" class="chk">Check</button></div>
+    <div class="fb" aria-live="polite"></div>
+    <details><summary>Show detailed answer</summary>
+      <div class="eq"><i>L</i> = x<sub>1</sub>² + x<sub>2</sub>² − π(x<sub>1</sub> + x<sub>2</sub> − 4)<br>
+      ∂<i>L</i>/∂x<sub>1</sub> = 2x<sub>1</sub> − π = 0 &nbsp;⇒ x<sub>1</sub> = π/2<br>
+      ∂<i>L</i>/∂x<sub>2</sub> = 2x<sub>2</sub> − π = 0 &nbsp;⇒ x<sub>2</sub> = π/2<br>
+      Constraint: π/2 + π/2 = 4 &nbsp;⇒ π = 4</div>
+      <p>So <b>x</b>* = (2, 2) and f(<b>x</b>*) = 4 + 4 = <b>8</b>. The multiplier π = 4 says that raising the right-hand side of the constraint by a small ε raises the optimal value by about 4ε.</p>
+    </details>
+  </div>
+
+  <div class="ex" data-ans="8">
+    <h3>Exercise 2</h3>
+    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + 2x<sub>2</sub>² subject to h(<b>x</b>) = x<sub>1</sub> − x<sub>2</sub> − 6 = 0.</p>
+    <p><b>What is the Lagrange multiplier π, the cost of enforcing the constraint?</b> (Use <i>L</i> = f − π h.)</p>
+    <div class="answer"><input type="number" step="any" inputmode="decimal" aria-label="Answer to exercise 2" placeholder="Your answer"><button type="button" class="chk">Check</button></div>
+    <div class="fb" aria-live="polite"></div>
+    <details><summary>Show detailed answer</summary>
+      <div class="eq"><i>L</i> = x<sub>1</sub>² + 2x<sub>2</sub>² − π(x<sub>1</sub> − x<sub>2</sub> − 6)<br>
+      ∂<i>L</i>/∂x<sub>1</sub> = 2x<sub>1</sub> − π = 0 &nbsp;⇒ x<sub>1</sub> = π/2<br>
+      ∂<i>L</i>/∂x<sub>2</sub> = 4x<sub>2</sub> + π = 0 &nbsp;⇒ x<sub>2</sub> = −π/4<br>
+      Constraint: π/2 + π/4 − 6 = 0 &nbsp;⇒ 3π/4 = 6 &nbsp;⇒ π = 8</div>
+      <p>Then x<sub>1</sub> = 4, x<sub>2</sub> = −2 and f(<b>x</b>*) = 16 + 8 = 24.</p>
+      <p><b>Check with the cost definition.</b> Change the constraint to x<sub>1</sub> − x<sub>2</sub> = c. The same steps give f*(c) = 2c²/3, so df*/dc = 4c/3 = 4(6)/3 = 8 at c = 6. This matches π = 8. For example, with c = 6.1 the estimate is 24 + 8(0.1) = 24.8 and the exact value is 24.807.</p>
+    </details>
   </div>
 </section>
 </main>
 
 <script>
 (function(){
-var R=3.2;
+var M=75;
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function size(cv){
   var w=cv.clientWidth||400,d=window.devicePixelRatio||1;
   if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d);}
   return {w:w,d:d};
 }
-function arrow(ctx,x0,y0,x1,y1,col,dash){
-  ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.setLineDash(dash||[]);
+function arrow(ctx,x0,y0,x1,y1,col,dash,d){
+  ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3*d;ctx.setLineDash(dash||[]);
   ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);
-  var a=Math.atan2(y1-y0,x1-x0),h=10;
+  var a=Math.atan2(y1-y0,x1-x0),h=10*d;
   ctx.beginPath();ctx.moveTo(x1,y1);
   ctx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));
   ctx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));ctx.closePath();ctx.fill();ctx.restore();
 }
-function draw(cv,r,pts,hiC){
-  var s=size(cv),ctx=cv.getContext('2d'),W=cv.width,S=W/(2*R);
-  var X=function(x){return W/2+x*S},Y=function(y){return W/2-y*S};
-  var cf=css('--f'),cg=css('--g'),line=css('--line'),muted=css('--muted'),ink=css('--ink');
-  ctx.clearRect(0,0,W,W);ctx.lineWidth=1*s.d;
-  // axes
-  ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(0,W/2);ctx.lineTo(W,W/2);ctx.moveTo(W/2,0);ctx.lineTo(W/2,W);ctx.stroke();
-  // contours of xy = c
-  var levels=[-4,-3,-2,-1,-.5,.5,1,2,3,4];
-  levels.forEach(function(c){
-    [1,-1].forEach(function(sg){
-      ctx.beginPath();var on=false;
-      for(var x=0.05;x<=R*1.3;x+=0.02){
-        var xx=sg*x,yy=c/xx;
-        if(Math.abs(yy)>R*1.3){on=false;continue;}
-        if(!on){ctx.moveTo(X(xx),Y(yy));on=true}else ctx.lineTo(X(xx),Y(yy));
-      }
-      ctx.strokeStyle=cf;ctx.globalAlpha=.3;ctx.lineWidth=1.5*s.d;ctx.stroke();ctx.globalAlpha=1;
-    });
-  });
-  // highlighted contour through the point
-  if(hiC!==null&&Math.abs(hiC)>0.02){
-    [1,-1].forEach(function(sg){
-      ctx.beginPath();var on=false;
-      for(var x=0.03;x<=R*1.3;x+=0.01){
-        var xx=sg*x,yy=hiC/xx;
-        if(Math.abs(yy)>R*1.3){on=false;continue;}
-        if(!on){ctx.moveTo(X(xx),Y(yy));on=true}else ctx.lineTo(X(xx),Y(yy));
-      }
-      ctx.strokeStyle=cf;ctx.lineWidth=3*s.d;ctx.stroke();
-    });
-  }
-  // constraint circle
-  ctx.beginPath();ctx.arc(W/2,W/2,r*S,0,2*Math.PI);ctx.strokeStyle=cg;ctx.lineWidth=3.5*s.d;ctx.stroke();
-  // points with gradient arrows (unit direction arrows)
-  pts.forEach(function(p){
-    var x=p.x,y=p.y,gf=[y,x],gg=[2*x,2*y];
-    var lf=Math.hypot(gf[0],gf[1])||1,lg=Math.hypot(gg[0],gg[1])||1;
-    var Lf=0.95,Lg=0.65;
-    arrow(ctx,X(x),Y(y),X(x+gf[0]/lf*Lf),Y(y+gf[1]/lf*Lf),cf);
-    arrow(ctx,X(x),Y(y),X(x+gg[0]/lg*Lg),Y(y+gg[1]/lg*Lg),cg,[6,4]);
-    ctx.beginPath();ctx.arc(X(x),Y(y),6*s.d,0,2*Math.PI);ctx.fillStyle=ink;ctx.fill();
-    if(p.label){
-      ctx.fillStyle=ink;ctx.font='600 '+(13*s.d)+'px system-ui,sans-serif';
-      var ox=x>0?10:-10;ctx.textAlign=x>0?'left':'right';
-      ctx.fillText(p.label,X(x)+ox*s.d,Y(y)-(y>0?12:-20)*s.d);
-    }
-  });
-  ctx.fillStyle=muted;ctx.font=(12*s.d)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('x',W-14*s.d,W/2-6*s.d);ctx.fillText('y',W/2+6*s.d,14*s.d);
+function contour(ctx,c,X,Y){
+  ctx.beginPath();
+  for(var x=c/M;x<=M;x+=0.25){var y=c/x;if(x===c/M)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}
 }
-
-
-
-
+function draw(cv,P,pts,hiC){
+  var s=size(cv),ctx=cv.getContext('2d'),W=cv.width,pad=30*s.d,S=(W-pad*1.6)/M;
+  var X=function(x){return pad+x*S},Y=function(y){return W-pad-y*S};
+  var cf=css('--f'),cg=css('--g'),line=css('--line'),muted=css('--muted'),ink=css('--ink');
+  ctx.clearRect(0,0,W,W);
+  ctx.strokeStyle=line;ctx.lineWidth=1*s.d;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(M),Y(0));ctx.moveTo(X(0),Y(0));ctx.lineTo(X(0),Y(M));ctx.stroke();
+  ctx.fillStyle=muted;ctx.font=(11*s.d)+'px system-ui,sans-serif';ctx.textAlign='center';
+  [0,25,50,75].forEach(function(t){ctx.fillText(t,X(t),Y(0)+16*s.d);ctx.textAlign='right';ctx.fillText(t,X(0)-6*s.d,Y(t)+4*s.d);ctx.textAlign='center';});
+  ctx.font='600 '+(12*s.d)+'px system-ui,sans-serif';ctx.fillText('x\u2081',X(M)-4*s.d,Y(0)-8*s.d);ctx.textAlign='left';ctx.fillText('x\u2082',X(0)+8*s.d,Y(M)+4*s.d);
+  [150,400,700,1000,1300,1600].forEach(function(c){
+    contour(ctx,c,X,Y);ctx.strokeStyle=cf;ctx.globalAlpha=.3;ctx.lineWidth=1.5*s.d;ctx.stroke();ctx.globalAlpha=1;
+  });
+  if(hiC>5){contour(ctx,hiC,X,Y);ctx.strokeStyle=cf;ctx.lineWidth=3*s.d;ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(X(0),Y(P/2));ctx.lineTo(X(P/2),Y(0));ctx.strokeStyle=cg;ctx.lineWidth=3.5*s.d;ctx.stroke();
+  pts.forEach(function(p){
+    var x=p.x,y=p.y,gf=[y,x],gg=[2,2];
+    var lf=Math.hypot(gf[0],gf[1])||1,lg=Math.hypot(gg[0],gg[1]);
+    arrow(ctx,X(x),Y(y),X(x+gf[0]/lf*12),Y(y+gf[1]/lf*12),cf,null,s.d);
+    arrow(ctx,X(x),Y(y),X(x+gg[0]/lg*8),Y(y+gg[1]/lg*8),cg,[6,4],s.d);
+    ctx.beginPath();ctx.arc(X(x),Y(y),6*s.d,0,2*Math.PI);ctx.fillStyle=ink;ctx.fill();
+    if(p.label){ctx.fillStyle=ink;ctx.font='600 '+(13*s.d)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(p.label,X(x)+12*s.d,Y(y)+22*s.d);}
+  });
+}
 
 // ---- Tab 2
 var cv1=document.getElementById('cv1');
-function draw1(){
-  var r=2,k=r/Math.SQRT2;
-  draw(cv1,r,[
-    {x:k,y:k,label:'max, λ = ½'},{x:-k,y:-k,label:'max, λ = ½'},
-    {x:-k,y:k,label:'min, λ = −½'},{x:k,y:-k,label:'min, λ = −½'}],null);
-}
-
-
+function draw1(){draw(cv1,100,[{x:25,y:25,label:'optimum: \u03c0 = 12.5'},{x:10,y:40,label:'not optimal'}],625);}
 
 // ---- Tab 3
-var cv2=document.getElementById('cv2'),ang=document.getElementById('ang'),rad=document.getElementById('rad');
+var cv2=document.getElementById('cv2'),pos=document.getElementById('pos'),per=document.getElementById('per');
 function f2(n){return (Math.abs(n)<0.005?0:n).toFixed(2)}
+function pt(){var P=+per.value,x=+pos.value/100*P/2;return {P:P,x:x,y:P/2-x};}
 function draw2(){
-  var r=+rad.value,t=+ang.value*Math.PI/180,x=r*Math.cos(t),y=r*Math.sin(t);
-  draw(cv2,r,[{x:x,y:y}],x*y);
-  var gf=[y,x],gg=[2*x,2*y],lam=(gf[0]*gg[0]+gf[1]*gg[1])/(gg[0]*gg[0]+gg[1]*gg[1]);
-  var res=Math.hypot(gf[0]-lam*gg[0],gf[1]-lam*gg[1]);
-  document.getElementById('angv').textContent=(+ang.value).toFixed(1)+'°';
-  document.getElementById('radv').textContent=(+rad.value).toFixed(1);
+  var q=pt(),x=q.x,y=q.y,P=q.P;
+  draw(cv2,P,[{x:x,y:y}],x*y);
+  var gf=[y,x],gg=[2,2],pi=(gf[0]*gg[0]+gf[1]*gg[1])/8;
+  var res=Math.hypot(gf[0]-pi*gg[0],gf[1]-pi*gg[1]);
+  document.getElementById('posv').textContent=f2(x);
+  document.getElementById('perv').textContent=P;
   document.getElementById('o-p').textContent='('+f2(x)+', '+f2(y)+')';
   document.getElementById('o-f').textContent=f2(x*y);
   document.getElementById('o-gf').textContent='('+f2(gf[0])+', '+f2(gf[1])+')';
-  document.getElementById('o-gg').textContent='('+f2(gg[0])+', '+f2(gg[1])+')';
-  document.getElementById('o-l').textContent=f2(lam);
+  document.getElementById('o-gg').textContent='(2, 2)';
+  document.getElementById('o-l').textContent=f2(pi);
   document.getElementById('o-res').textContent=f2(res);
-  var st=document.getElementById('status'),near=res<0.04*r;
+  document.getElementById('o-best').textContent=f2(P*P/16);
+  document.getElementById('o-cost').textContent=f2(P/8);
+  var st=document.getElementById('status'),near=res<1;
   st.className='status'+(near?' on':'');
-  st.textContent=near?(x*y>0?'Gradients are parallel: constrained maximum of f = '+f2(x*y):'Gradients are parallel: constrained minimum of f = '+f2(x*y)):'Not parallel yet, so f can still change along the circle.';
+  st.textContent=near?'Gradients are parallel: constrained maximum, area = '+f2(x*y)+', \u03c0 = '+f2(pi):'Not parallel yet, so the area can still increase along the line.';
 }
 function fromPointer(e){
-  var b=cv2.getBoundingClientRect(),S=b.width/(2*R);
-  var x=(e.clientX-b.left-b.width/2)/S,y=-(e.clientY-b.top-b.height/2)/S;
-  var a=Math.atan2(y,x)*180/Math.PI;if(a<0)a+=360;ang.value=a;draw2();
+  var b=cv2.getBoundingClientRect(),W=b.width,pad=30*W/cv2.width*(window.devicePixelRatio||1),S=(W-pad*1.6)/M,P=+per.value;
+  var x=(e.clientX-b.left-pad)/S;x=Math.max(0,Math.min(P/2,x));pos.value=x/(P/2)*100;draw2();
 }
 var dragging=false;
 cv2.addEventListener('pointerdown',function(e){dragging=true;cv2.setPointerCapture(e.pointerId);fromPointer(e)});
 cv2.addEventListener('pointermove',function(e){if(dragging)fromPointer(e)});
 cv2.addEventListener('pointerup',function(){dragging=false});
-ang.addEventListener('input',draw2);rad.addEventListener('input',draw2);
+pos.addEventListener('input',draw2);per.addEventListener('input',draw2);
+
+// ---- Tab 4
+document.querySelectorAll('.ex').forEach(function(box){
+  var inp=box.querySelector('input'),fb=box.querySelector('.fb'),ans=parseFloat(box.getAttribute('data-ans'));
+  function check(){
+    var v=parseFloat(inp.value);
+    if(isNaN(v)){fb.className='fb bad';fb.textContent='Please enter a number.';return;}
+    if(Math.abs(v-ans)<=0.02*Math.max(1,Math.abs(ans))){fb.className='fb ok';fb.textContent='Congrats! \u2713 That is correct.';}
+    else{fb.className='fb bad';fb.textContent='Try again!';}
+  }
+  box.querySelector('.chk').addEventListener('click',check);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+  inp.addEventListener('input',function(){fb.className='fb';fb.textContent='';});
+});
+
 // ---- Tabs
-var names=['formula','example','interact'];
+var names=['formula','example','interact','exercises'];
 function show(n){
   if(names.indexOf(n)<0)n='formula';
   names.forEach(function(m){
