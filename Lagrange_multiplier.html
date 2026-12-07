@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lagrange Multipliers</title>
+<style>
+:root{
+  --bg:#f3f6f8;--surface:#fff;--ink:#172433;--muted:#566677;--line:#d3dce3;
+  --f:#1b6ab0;--g:#cf4309;--ok:#17803d;--code:#eaf0f5;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1620;--surface:#16212c;--ink:#e6edf3;--muted:#93a4b4;--line:#2a3a48;
+  --f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--code:#1d2b38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1620;--surface:#16212c;--ink:#e6edf3;--muted:#93a4b4;--line:#2a3a48;--f:#5aa9e6;--g:#ff8a50;--ok:#4cc27a;--code:#1d2b38;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:600;padding:14px 14px 11px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--g)}
+.tab:focus-visible{outline:2px solid var(--f);outline-offset:-2px}
+main{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+section[hidden]{display:none}
+h1{font:700 clamp(1.7rem,4vw,2.3rem)/1.2 ui-serif,Georgia,"Times New Roman",serif;margin:0 0 6px}
+h2{font:700 1.3rem/1.3 ui-serif,Georgia,serif;margin:30px 0 8px}
+p{margin:8px 0;max-width:68ch}
+.lead{color:var(--muted);font-size:1.05rem}
+.eq{background:var(--code);border-left:4px solid var(--f);border-radius:6px;padding:12px 16px;margin:12px 0;font:1.08rem/1.8 ui-serif,Georgia,"Cambria Math",serif;overflow-x:auto}
+.eq.g{border-left-color:var(--g)}
+.eq i{font-style:italic}
+.f{color:var(--f);font-weight:600}.c{color:var(--g);font-weight:600}
+ol{padding-left:22px;max-width:68ch}li{margin:6px 0}
+.note{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 16px;margin:16px 0;max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:760px){.wrap.two{grid-template-columns:minmax(0,520px) 1fr}}
+canvas{width:100%;max-width:520px;aspect-ratio:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:var(--muted);margin:10px 0}
+.sw{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+label{display:block;font-weight:600;margin:10px 0 2px}
+input[type=range]{width:100%;accent-color:var(--g)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}
+td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
+.status{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600}
+.status.on{border-color:var(--ok);color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-formula" aria-controls="formula" aria-selected="true">The formula</button>
+    <button class="tab" role="tab" id="t-example" aria-controls="example" aria-selected="false">2D example</button>
+    <button class="tab" role="tab" id="t-interact" aria-controls="interact" aria-selected="false">Try it</button>
+  </div>
+</header>
+<main>
+
+<section id="formula" role="tabpanel" aria-labelledby="t-formula">
+  <h1>Lagrange Multipliers</h1>
+  <p class="lead">A method for finding the highest or lowest value of a function while staying on a constraint.</p>
+
+  <h2>The problem</h2>
+  <p>Find the extreme values of <span class="f">f(x, y)</span> among the points that satisfy <span class="c">g(x, y) = 0</span>.</p>
+  <div class="eq"><span class="f">optimize f(x, y)</span> &nbsp; subject to &nbsp; <span class="c">g(x, y) = 0</span></div>
+
+  <h2>The key idea</h2>
+  <p>Walk along the constraint curve. At a constrained maximum or minimum you can’t improve f by sliding along the curve, so the level curve of f just touches the constraint there. Two curves that touch share a tangent, which means their gradients point along the same line:</p>
+  <div class="eq"><span class="f">∇f</span> = λ <span class="c">∇g</span></div>
+  <p>The number λ (the Lagrange multiplier) is the scaling factor between the two gradients. It can be positive, negative or zero.</p>
+
+  <h2>The Lagrangian</h2>
+  <p>Bundle everything into one function and look for its critical points:</p>
+  <div class="eq g"><i>L</i>(x, y, λ) = <span class="f">f(x, y)</span> − λ <span class="c">g(x, y)</span></div>
+  <div class="eq">∂<i>L</i>/∂x = f<sub>x</sub> − λ g<sub>x</sub> = 0<br>
+  ∂<i>L</i>/∂y = f<sub>y</sub> − λ g<sub>y</sub> = 0<br>
+  ∂<i>L</i>/∂λ = −g(x, y) = 0</div>
+  <p>The first two equations say ∇f = λ∇g. The third gives back the constraint.</p>
+
+  <h2>Recipe</h2>
+  <ol>
+    <li>Write the constraint as g(x, y) = 0.</li>
+    <li>Compute ∇f and ∇g.</li>
+    <li>Solve ∇f = λ∇g together with g = 0 for x, y and λ.</li>
+    <li>Evaluate f at every solution. The largest value is the constrained maximum and the smallest is the constrained minimum.</li>
+  </ol>
+
+  <h2>Worked example</h2>
+  <p>Extremize f(x, y) = xy on the circle g(x, y) = x² + y² − r² = 0.</p>
+  <div class="eq">∇f = (y, x) &nbsp;&nbsp; ∇g = (2x, 2y)<br>
+  y = 2λx &nbsp;and&nbsp; x = 2λy &nbsp;⇒&nbsp; y = 4λ²y<br>
+  So λ = ±½, which gives y = ±x.</div>
+  <p>Putting y = x on the circle gives x = ±r/√2 and f = r²/2, the maximum (λ = ½). Putting y = −x gives f = −r²/2, the minimum (λ = −½).</p>
+  <div class="note">Bonus meaning: if the constraint is g(x, y) = c, then λ tells you how fast the best value of f changes as you move the constraint, d f* / dc = λ.</div>
+</section>
+
+<section id="example" role="tabpanel" aria-labelledby="t-example" hidden>
+  <h1>See it in 2D</h1>
+  <p class="lead">Maximize and minimize f(x, y) = xy on the circle x² + y² = r².</p>
+  <div class="wrap two">
+    <canvas id="cv1" aria-label="Contours of xy with the constraint circle and the four extreme points"></canvas>
+    <div>
+      <div class="legend">
+        <span><span class="sw" style="border-color:var(--f);opacity:.55"></span>Level curves of f</span>
+        <span><span class="sw" style="border-color:var(--g)"></span>Constraint circle</span>
+        <span><span class="sw" style="border-color:var(--f)"></span>∇f</span>
+        <span><span class="sw" style="border-color:var(--g)"></span>∇g</span>
+      </div>
+      <p>Each blue hyperbola is a set of points where xy has one fixed value. Moving along the circle, you cross different level curves and f rises and falls.</p>
+      <p>At the four marked points the circle and a level curve touch without crossing. There, ∇f and ∇g line up: the same direction at the maxima (λ = ½) and opposite directions at the minima (λ = −½).</p>
+      <p>Everywhere else, the circle cuts through a level curve, so you could still move along the circle to a higher or lower value.</p>
+    </div>
+  </div>
+</section>
+
+<section id="interact" role="tabpanel" aria-labelledby="t-interact" hidden>
+  <h1>Try it yourself</h1>
+  <p class="lead">Drag the point around the circle, or use the sliders. Watch for the moment ∇f and ∇g line up.</p>
+  <div class="wrap two">
+    <canvas id="cv2" aria-label="Interactive circle with a draggable point and gradient arrows"></canvas>
+    <div class="panel">
+      <label for="ang">Position on circle: <span id="angv"></span></label>
+      <input id="ang" type="range" min="0" max="360" step="0.5" value="20">
+      <label for="rad">Circle radius r: <span id="radv"></span></label>
+      <input id="rad" type="range" min="1" max="2.6" step="0.1" value="2">
+      <table>
+        <tr><td>Point (x, y)</td><td id="o-p"></td></tr>
+        <tr><td>f(x, y) = xy</td><td id="o-f"></td></tr>
+        <tr><td>∇f</td><td id="o-gf"></td></tr>
+        <tr><td>∇g</td><td id="o-gg"></td></tr>
+        <tr><td>Best λ for ∇f ≈ λ∇g</td><td id="o-l"></td></tr>
+        <tr><td>Leftover |∇f − λ∇g|</td><td id="o-res"></td></tr>
+      </table>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+var R=3.2;
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function size(cv){
+  var w=cv.clientWidth||400,d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d);}
+  return {w:w,d:d};
+}
+function arrow(ctx,x0,y0,x1,y1,col,dash){
+  ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);
+  var a=Math.atan2(y1-y0,x1-x0),h=10;
+  ctx.beginPath();ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));
+  ctx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));ctx.closePath();ctx.fill();ctx.restore();
+}
+function draw(cv,r,pts,hiC){
+  var s=size(cv),ctx=cv.getContext('2d'),W=cv.width,S=W/(2*R);
+  var X=function(x){return W/2+x*S},Y=function(y){return W/2-y*S};
+  var cf=css('--f'),cg=css('--g'),line=css('--line'),muted=css('--muted'),ink=css('--ink');
+  ctx.clearRect(0,0,W,W);ctx.lineWidth=1*s.d;
+  // axes
+  ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(0,W/2);ctx.lineTo(W,W/2);ctx.moveTo(W/2,0);ctx.lineTo(W/2,W);ctx.stroke();
+  // contours of xy = c
+  var levels=[-4,-3,-2,-1,-.5,.5,1,2,3,4];
+  levels.forEach(function(c){
+    [1,-1].forEach(function(sg){
+      ctx.beginPath();var on=false;
+      for(var x=0.05;x<=R*1.3;x+=0.02){
+        var xx=sg*x,yy=c/xx;
+        if(Math.abs(yy)>R*1.3){on=false;continue;}
+        if(!on){ctx.moveTo(X(xx),Y(yy));on=true}else ctx.lineTo(X(xx),Y(yy));
+      }
+      ctx.strokeStyle=cf;ctx.globalAlpha=.3;ctx.lineWidth=1.5*s.d;ctx.stroke();ctx.globalAlpha=1;
+    });
+  });
+  // highlighted contour through the point
+  if(hiC!==null&&Math.abs(hiC)>0.02){
+    [1,-1].forEach(function(sg){
+      ctx.beginPath();var on=false;
+      for(var x=0.03;x<=R*1.3;x+=0.01){
+        var xx=sg*x,yy=hiC/xx;
+        if(Math.abs(yy)>R*1.3){on=false;continue;}
+        if(!on){ctx.moveTo(X(xx),Y(yy));on=true}else ctx.lineTo(X(xx),Y(yy));
+      }
+      ctx.strokeStyle=cf;ctx.lineWidth=3*s.d;ctx.stroke();
+    });
+  }
+  // constraint circle
+  ctx.beginPath();ctx.arc(W/2,W/2,r*S,0,2*Math.PI);ctx.strokeStyle=cg;ctx.lineWidth=3.5*s.d;ctx.stroke();
+  // points with gradient arrows (unit direction arrows)
+  pts.forEach(function(p){
+    var x=p.x,y=p.y,gf=[y,x],gg=[2*x,2*y];
+    var lf=Math.hypot(gf[0],gf[1])||1,lg=Math.hypot(gg[0],gg[1])||1;
+    var Lf=0.95,Lg=0.65;
+    arrow(ctx,X(x),Y(y),X(x+gf[0]/lf*Lf),Y(y+gf[1]/lf*Lf),cf);
+    arrow(ctx,X(x),Y(y),X(x+gg[0]/lg*Lg),Y(y+gg[1]/lg*Lg),cg,[6,4]);
+    ctx.beginPath();ctx.arc(X(x),Y(y),6*s.d,0,2*Math.PI);ctx.fillStyle=ink;ctx.fill();
+    if(p.label){
+      ctx.fillStyle=ink;ctx.font='600 '+(13*s.d)+'px system-ui,sans-serif';
+      var ox=x>0?10:-10;ctx.textAlign=x>0?'left':'right';
+      ctx.fillText(p.label,X(x)+ox*s.d,Y(y)-(y>0?12:-20)*s.d);
+    }
+  });
+  ctx.fillStyle=muted;ctx.font=(12*s.d)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('x',W-14*s.d,W/2-6*s.d);ctx.fillText('y',W/2+6*s.d,14*s.d);
+}
+
+
+
+
+
+// ---- Tab 2
+var cv1=document.getElementById('cv1');
+function draw1(){
+  var r=2,k=r/Math.SQRT2;
+  draw(cv1,r,[
+    {x:k,y:k,label:'max, λ = ½'},{x:-k,y:-k,label:'max, λ = ½'},
+    {x:-k,y:k,label:'min, λ = −½'},{x:k,y:-k,label:'min, λ = −½'}],null);
+}
+
+
+
+// ---- Tab 3
+var cv2=document.getElementById('cv2'),ang=document.getElementById('ang'),rad=document.getElementById('rad');
+function f2(n){return (Math.abs(n)<0.005?0:n).toFixed(2)}
+function draw2(){
+  var r=+rad.value,t=+ang.value*Math.PI/180,x=r*Math.cos(t),y=r*Math.sin(t);
+  draw(cv2,r,[{x:x,y:y}],x*y);
+  var gf=[y,x],gg=[2*x,2*y],lam=(gf[0]*gg[0]+gf[1]*gg[1])/(gg[0]*gg[0]+gg[1]*gg[1]);
+  var res=Math.hypot(gf[0]-lam*gg[0],gf[1]-lam*gg[1]);
+  document.getElementById('angv').textContent=(+ang.value).toFixed(1)+'°';
+  document.getElementById('radv').textContent=(+rad.value).toFixed(1);
+  document.getElementById('o-p').textContent='('+f2(x)+', '+f2(y)+')';
+  document.getElementById('o-f').textContent=f2(x*y);
+  document.getElementById('o-gf').textContent='('+f2(gf[0])+', '+f2(gf[1])+')';
+  document.getElementById('o-gg').textContent='('+f2(gg[0])+', '+f2(gg[1])+')';
+  document.getElementById('o-l').textContent=f2(lam);
+  document.getElementById('o-res').textContent=f2(res);
+  var st=document.getElementById('status'),near=res<0.04*r;
+  st.className='status'+(near?' on':'');
+  st.textContent=near?(x*y>0?'Gradients are parallel: constrained maximum of f = '+f2(x*y):'Gradients are parallel: constrained minimum of f = '+f2(x*y)):'Not parallel yet, so f can still change along the circle.';
+}
+function fromPointer(e){
+  var b=cv2.getBoundingClientRect(),S=b.width/(2*R);
+  var x=(e.clientX-b.left-b.width/2)/S,y=-(e.clientY-b.top-b.height/2)/S;
+  var a=Math.atan2(y,x)*180/Math.PI;if(a<0)a+=360;ang.value=a;draw2();
+}
+var dragging=false;
+cv2.addEventListener('pointerdown',function(e){dragging=true;cv2.setPointerCapture(e.pointerId);fromPointer(e)});
+cv2.addEventListener('pointermove',function(e){if(dragging)fromPointer(e)});
+cv2.addEventListener('pointerup',function(){dragging=false});
+ang.addEventListener('input',draw2);rad.addEventListener('input',draw2);
+// ---- Tabs
+var names=['formula','example','interact'];
+function show(n){
+  if(names.indexOf(n)<0)n='formula';
+  names.forEach(function(m){
+    document.getElementById(m).hidden=(m!==n);
+    document.getElementById('t-'+m).setAttribute('aria-selected',m===n);
+  });
+  if(n==='example')draw1();if(n==='interact')draw2();
+}
+names.forEach(function(n){document.getElementById('t-'+n).addEventListener('click',function(){location.hash=n;show(n)})});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+window.addEventListener('resize',function(){show(location.hash.slice(1))});
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){show(location.hash.slice(1))});
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
