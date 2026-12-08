@@ -1,6 +1,6 @@
 # ISyE 6661 Final project : Lagrange Multiplier
 
-## **Tab 1: Definition.**
+## **Tab 1: Definition**
 
 This section introduces the key concepts and the mathematical formulation of Lagrange multipliers.
 
