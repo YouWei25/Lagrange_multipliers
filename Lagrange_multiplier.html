@@ -255,6 +255,153 @@ details .eq{font-size:1rem}
 
   <hr>
 
+  <h1>See it in 2D with nonlinear constraint</h1>
+
+  <p class="lead">
+    Maximize f(x) = x<sub>1</sub> + x<sub>2</sub> subject to the
+    nonlinear equality constraint:
+  </p>
+
+  <div class="eq">
+    h(x) = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> − 2 = 0
+  </div>
+
+  <div class="wrap two">
+    <div>
+      <svg viewBox="0 0 440 340" role="img"
+        aria-label="A circular nonlinear constraint with linear objective level curves tangent at the optimal point (1,1).">
+        <defs>
+          <marker id="nl-f-arrow" viewBox="0 0 10 10"
+                  refX="8" refY="5" markerWidth="6"
+                  markerHeight="6" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="#2563EB"/>
+          </marker>
+          <marker id="nl-h-arrow" viewBox="0 0 10 10"
+                  refX="8" refY="5" markerWidth="6"
+                  markerHeight="6" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="#E59A36"/>
+          </marker>
+        </defs>
+
+        <!-- Axes -->
+        <g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".7">
+          <path d="M45 170 H390"/>
+          <path d="M190 300 V25"/>
+        </g>
+        <g fill="currentColor" font-size="13">
+          <text x="395" y="174">x₁</text>
+          <text x="199" y="23">x₂</text>
+        </g>
+
+        <!-- Objective level curves f = 1, 0, −1 (evenly spaced, all x₁ + x₂ = c) -->
+        <g stroke="#2563EB" stroke-width="1.5"
+          stroke-dasharray="5 4" opacity=".55" fill="none">
+          <path d="M100 25 L330 255"/>
+          <path d="M100 80 L330 310"/>
+          <path d="M100 135 L305 340"/>
+        </g>
+
+        <!-- Nonlinear constraint: circle -->
+        <circle cx="190" cy="170" r="77.78"
+                fill="#E59A36" fill-opacity=".10"
+                stroke="#E59A36" stroke-width="2.5"/>
+        <text class="halo" x="95" y="250" fill="#E59A36" font-size="12">h(x) = 0</text>
+        <text class="halo" x="177" y="187" fill="currentColor" font-size="13">O</text>
+
+        <!-- Tangent objective level curve at the optimum (f = 2) -->
+        <path d="M145 15 L325 195"
+              stroke="#2563EB" stroke-width="2.5" fill="none"/>
+        <text class="halo" x="331" y="205" fill="#2563EB" font-size="12">f = 2</text>
+
+        <!-- Gradients: parallel at the optimum (∇h drawn first, ∇f on top) -->
+        <line x1="245" y1="115" x2="286" y2="74"
+              stroke="#E59A36" stroke-width="2"
+              stroke-dasharray="4 3"
+              marker-end="url(#nl-h-arrow)"/>
+        <line x1="245" y1="115" x2="273" y2="87"
+              stroke="#2563EB" stroke-width="2.5"
+              marker-end="url(#nl-f-arrow)"/>
+        <text class="halo" x="279" y="99" fill="#2563EB" font-size="12">∇f</text>
+        <text class="halo" x="292" y="69" fill="#E59A36" font-size="12">∇h</text>
+
+        <!-- Optimal point (drawn last, on top of the arrows) -->
+        <circle cx="245" cy="115" r="6"
+                fill="#DC2626" stroke="white" stroke-width="1.5"/>
+        <text class="halo" x="262" y="121" fill="#DC2626"
+              font-size="13" font-weight="bold">x* = (1, 1)</text>
+      </svg>
+
+      <div class="legend">
+        <span class="k">
+          <i class="sw-ln" style="border-color:#2563EB"></i>
+          Objective level curves
+        </span>
+        <span class="k">
+          <i class="sw-ln" style="border-color:#E59A36"></i>
+          Nonlinear constraint
+        </span>
+        <span class="k">
+          <i class="sw-dot" style="background:#DC2626"></i>
+          Optimal point
+        </span>
+      </div>
+
+      <p class="muted">
+        Schematic illustration. Gradient arrows show direction only
+        (arrow lengths not to scale).
+      </p>
+    </div>
+
+    <div>
+      <p>
+        The nonlinear constraint represents a circle centered at
+        the origin with radius √2. All feasible points lie on this
+        circle.
+      </p>
+
+      <p>
+        The objective function has straight-line level curves.
+        At the maximum, the highest level curve that intersects
+        the feasible circle is tangent to it.
+      </p>
+
+      <p>The optimal solution is:</p>
+
+      <div class="eq">
+        <b>x</b>* = (1, 1), &nbsp; f(<b>x</b>*) = 2
+      </div>
+
+      <p>At the optimum, the gradients are:</p>
+
+      <div class="eq">
+        ∇f = (1, 1)
+        <br>
+        ∇h = (2x₁, 2x₂) = (2, 2)
+      </div>
+
+      <p>
+        Therefore, the gradients are parallel:
+      </p>
+
+      <div class="eq">
+        ∇f = λ∇h
+        <br>
+        λ = 0.5
+      </div>
+
+      <p>
+        <b>Key takeaway:</b> Even with a nonlinear constraint,
+        the Lagrange multiplier condition still requires the
+        objective gradient to be a linear combination of the
+        constraint gradients at a regular constrained optimum.
+      </p>
+    </div>
+  </div>
+
+
+
+  <hr>
+
   <h1>See it in 3D</h1>
 
 <p class="lead">

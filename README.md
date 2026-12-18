@@ -6,7 +6,7 @@ This section introduces the key concepts and the mathematical formulation of Lag
 
 ## **Tab 2: Visual examples**
 
-This section illustrates a two-dimensional and a three-dimensional optimization problem with graphical explanations.
+This section presents three optimization problems: a two-dimensional problem with a linear constraint, a two-dimensional problem with a nonlinear constraint, and a three-dimensional problem with two constraints.
 
 ## **Tab 3: An interactive part**
 
