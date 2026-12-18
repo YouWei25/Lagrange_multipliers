@@ -4,9 +4,9 @@
 
 This section introduces the key concepts and the mathematical formulation of Lagrange multipliers.
 
-## **Tab 2: An 2D example**
+## **Tab 2: Visual examples**
 
-This section illustrates a two-dimensional optimization problem with a graphical explanation.
+This section illustrates a two-dimensional and a three-dimensional optimization problem with graphical explanations.
 
 ## **Tab 3: An interactive part**
 

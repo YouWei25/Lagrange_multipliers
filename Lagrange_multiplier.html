@@ -73,14 +73,14 @@ details .eq{font-size:1rem}
 <header>
   <div class="bar" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="t-formula" aria-controls="formula" aria-selected="true">Definition</button>
-    <button class="tab" role="tab" id="t-example" aria-controls="example" aria-selected="false">2D example</button>
+    <button class="tab" role="tab" id="t-example" aria-controls="example" aria-selected="false">Visual examples</button>
     <button class="tab" role="tab" id="t-interact" aria-controls="interact" aria-selected="false">Try it</button>
     <button class="tab" role="tab" id="t-exercises" aria-controls="exercises" aria-selected="false">Exercises</button>
   </div>
 </header>
 <main>
 
-
+<!-- Tab 1 : Definition --> 
 <section id="formula" role="tabpanel" aria-labelledby="t-formula">
   <h1>Lagrange’s Method</h1>
   <p class="lead">Turn a constrained optimization problem into a system of equations by incorporating the constraints into the objective function.</p>
@@ -122,28 +122,325 @@ details .eq{font-size:1rem}
 <b>Meaning of π<sub>1</sub> = 12.5:</b> The best area for perimeter P is (P/4)² = P²/16, whose derivative at P = 100 is P/8 = 12.5. So the multiplier measures the marginal increase in the maximum area when the perimeter increases by one unit (checked here directly from this value function, not from the saddlepoint theorem).
 </section>
 
-
+<!-- Tab 2 : 2D and 3D examples --> 
 <section id="example" role="tabpanel" aria-labelledby="t-example" hidden>
+  <style>
+    /* white halo behind labels so plane edges can't cut through the letters */
+    .halo { stroke: var(--bg, #fff); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 6px; font-size: 14px; }
+    .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; flex: none; }
+    .sw-sq  { width: 12px; height: 12px; border: 1.5px solid; border-radius: 2px; }
+    .sw-ln  { width: 20px; height: 0; border-top: 3px solid; }
+    .sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+    /* keep headings with their content and the figure in one piece when printing */
+    h1, h2, p.lead { break-after: avoid; }
+    .wrap, .eq, svg { break-inside: avoid; }
+  </style>
+
   <h1>See it in 2D</h1>
-  <p class="lead">Maximize f = x<sub>1</sub>x<sub>2</sub> subject to h(<b>x</b>) = 2x<sub>1</sub> + 2x<sub>2</sub> − 100 = 0.</p>
+
+  <p class="lead">
+    Maximize f = x<sub>1</sub>x<sub>2</sub> subject to
+    h(<b>x</b>) = 2x<sub>1</sub> + 2x<sub>2</sub> − 100 = 0.
+  </p>
+
   <div class="wrap two">
     <canvas id="cv1" aria-label="Level curves of x1 times x2, the constraint line, and the gradients at the optimum (25,25) and at a non-optimal point (10,40)"></canvas>
+
     <div>
       <div class="legend">
         <span><span class="sw" style="border-color:var(--f);opacity:.55"></span>Level curves of f</span>
         <span><span class="sw" style="border-color:var(--g)"></span>Constraint h = 0</span>
         <span><span class="sw" style="border-color:var(--f)"></span>∇f</span>
-        <span><span class="sw" style="border-color:var(--g)"></span>∇h</span>
-        <span>Arrows show direction only (fixed length)</span>
+        <span><span class="sw" style="border-color:var(--g); border-style:dashed;"></span>∇h</span>        <span>Arrows show direction only (arrow lengths not to scale)</span>
       </div>
-      <p>Each blue hyperbola is a set of rectangles with the same area. The orange line holds all rectangles with perimeter 100.</p>
-      <p>At the optimum (25, 25), the line touches a level curve without crossing it. There ∇f = (25, 25) and ∇h = (2, 2), so ∇f = π ∇h with π = 12.5, which is exactly what ∇<i>L</i> = 0 requires.</p>
-      <p>At (10, 40) the line cuts through a level curve and the gradients point in different directions. Sliding along the line toward the square raises the area.</p>
+
+      <p>
+        Each blue hyperbola is a set of rectangles with the same area.
+        The orange line holds all rectangles with perimeter 100.
+      </p>
+
+      <p>
+        At the optimum (25, 25), the line touches a level curve without
+        crossing it. There ∇f = (25, 25) and ∇h = (2, 2), so
+        ∇f = λ∇h with λ = 12.5, which is exactly what
+        ∇L = 0 requires.
+      </p>
+
+      <p>
+        At (10, 40), the line cuts through a level curve and the gradients
+        point in different directions. Moving along the line toward the
+        square increases the area.
+      </p>
     </div>
   </div>
+
+  <h2>What does the multiplier tell us?</h2>
+
+  <p>
+    The multiplier λ = 12.5 also tells us how sensitive the maximum
+    possible area is to a change in the perimeter. Specifically, it
+    gives the instantaneous rate of change of the optimal area with
+    respect to the perimeter P (the RHS of the constraint):
+  </p>
+
+  <div class="eq">
+    λ = dA*/dP = 12.5 at P = 100
+  </div>
+
+  <p>
+    Therefore, near P = 100, increasing the perimeter by one unit
+    increases the maximum area by approximately 12.5 square units.
+    The exact maximum area is:
+  </p>
+
+  <div class="eq">
+    A*(P) = P²/16
+  </div>
+
+  <p>
+    Using the multiplier at P = 100, we can approximate the change
+    in the maximum area with:
+  </p>
+
+  <div class="eq">
+    A*<sub>predicted</sub>(P) = 625 + 12.5(P − 100)
+  </div>
+
+  <p><b>Compare the actual maximum area with the prediction:</b></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Perimeter</th>
+        <th>Actual maximum area</th>
+        <th>Predicted area</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>100</td><td>625</td><td>625</td></tr>
+      <tr><td>101</td><td>637.5625</td><td>637.5</td></tr>
+      <tr><td>110</td><td>756.25</td><td>750</td></tr>
+      <tr><td>140</td><td>1,225</td><td>1,125</td></tr>
+      <tr><td>90</td><td>506.25</td><td>500</td></tr>
+      <tr><td>0</td><td>0</td><td>−625</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    When the perimeter increases from 100 to 101, the actual area
+    increases by 12.5625, very close to the predicted increase of
+    12.5. However, the prediction becomes less accurate as the
+    perimeter moves farther from 100.
+  </p>
+
+  <p>
+    The prediction underestimates the actual maximum area when the
+    perimeter increases. When the perimeter decreases, it overestimates
+    the decrease in area. For example, reducing the perimeter to zero
+    gives an actual maximum area of zero, rather than the predicted
+    value of −625.
+  </p>
+
+  <p>
+    <b>Key takeaway:</b> The Lagrange multiplier gives the instantaneous
+    rate of change of the optimal objective value with respect to the
+    constraint's right-hand side. It is a local sensitivity measure,
+    not a prediction that remains exact for large changes.
+  </p>
+
+
+  <hr>
+
+  <h1>See it in 3D</h1>
+
+<p class="lead">
+  Minimize f(<b>x</b>) = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup>
+  subject to two equality constraints:
+</p>
+
+<div class="eq">
+  h<sub>1</sub>(<b>x</b>) = x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> − 6 = 0
+  <br>
+  h<sub>2</sub>(<b>x</b>) = x<sub>1</sub> − x<sub>2</sub> − 2 = 0
+</div>
+
+<div class="wrap two">
+  <div>
+    <svg viewBox="0 0 440 340" role="img"
+         aria-label="Schematic 3D illustration: two constraint planes intersect in a feasible line. The optimal point x* on that line is the closest point to the origin, and the objective gradient there is a combination of the two constraint gradients.">
+      <defs>
+        <marker id="ah-f"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="ah-h1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3B82F6"/></marker>
+        <marker id="ah-h2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E59A36"/></marker>
+      </defs>
+
+      <!-- Axes -->
+      <g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".7">
+        <path d="M55 280 L390 280"/>
+        <path d="M55 280 L55 35"/>
+        <path d="M55 280 L175 325"/>
+      </g>
+      <g fill="currentColor" font-size="13">
+        <text x="395" y="284">x₁</text>
+        <text x="43" y="28">x₃</text>
+        <text x="180" y="333">x₂</text>
+      </g>
+
+      <!-- Both planes contain the feasible line (140,110) → (355,250) -->
+      <polygon points="75,120 290,260 420,240 205,100"
+               fill="#3B82F6" fill-opacity=".18" stroke="#3B82F6" stroke-width="1.5"/>
+      <polygon points="150,40 365,180 345,320 130,180"
+               fill="#E59A36" fill-opacity=".18" stroke="#E59A36" stroke-width="1.5"/>
+
+      <!-- Plane labels: placed outside the planes -->
+      <text class="halo" x="372" y="263" fill="#3B82F6" font-size="12">h₁ = 0</text>
+      <text class="halo" x="158" y="31"  fill="#E59A36" font-size="12">h₂ = 0</text>
+
+      <!-- Feasible line + label with leader -->
+      <path d="M140 110 L355 250" stroke="#16A34A" stroke-width="3"
+            stroke-dasharray="6 4" fill="none"/>
+      <line x1="136" y1="101" x2="145" y2="112" stroke="#16A34A" stroke-width="1"/>
+      <text class="halo" x="134" y="98" fill="#16A34A" font-size="12" text-anchor="end">Feasible line</text>
+
+      <!-- Origin and distance to x* -->
+      <line x1="55" y1="280" x2="248" y2="180" stroke="#6B7280"
+            stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="55" cy="280" r="3" fill="currentColor"/>
+      <text x="50" y="296" fill="currentColor" font-size="12" text-anchor="end">O</text>
+      <text class="halo" x="118" y="266" fill="#6B7280" font-size="12">distance = √14</text>
+
+      <!-- Gradients at x* (directions indicative, fixed length) -->
+      <line x1="248" y1="180" x2="258" y2="141" stroke="#3B82F6" stroke-width="2" marker-end="url(#ah-h1)"/>
+      <line x1="248" y1="180" x2="209" y2="170" stroke="#E59A36" stroke-width="2" marker-end="url(#ah-h2)"/>
+      <line x1="248" y1="180" x2="242" y2="134" stroke="currentColor" stroke-width="2.5" marker-end="url(#ah-f)"/>
+      <text class="halo" x="242" y="126" fill="currentColor" font-size="12" text-anchor="middle">∇f</text>
+      <text class="halo" x="264" y="142" fill="#3B82F6" font-size="12">∇h₁</text>
+      <text class="halo" x="203" y="166" fill="#E59A36" font-size="12" text-anchor="end">∇h₂</text>
+
+      <!-- Optimum (drawn last, on top) -->
+      <circle cx="248" cy="180" r="6" fill="#DC2626" stroke="white" stroke-width="1.5"/>
+      <text class="halo" x="240" y="198" fill="#DC2626" font-size="13" text-anchor="end">x* = (3, 1, 2)</text>
+    </svg>
+
+    <div class="legend">
+      <span class="k"><i class="sw-sq" style="border-color:#3B82F6;background:rgba(59,130,246,.18)"></i>Constraint h₁ = 0</span>
+      <span class="k"><i class="sw-sq" style="border-color:#E59A36;background:rgba(229,154,54,.18)"></i>Constraint h₂ = 0</span>
+      <span class="k"><i class="sw-ln" style="border-top-style:dashed;border-color:#16A34A"></i>Feasible line</span>
+      <span class="k"><i class="sw-dot" style="background:#DC2626"></i>Optimal point</span>
+      <span class="k"><i class="sw-ln" style="border-top-style:dashed;border-top-width:2px;border-color:#6B7280"></i>Distance to origin</span>
+    </div>
+    <p class="muted">
+      The two constraint planes intersect in a line, and the 
+      objective is minimized at the point on that line closest 
+      to the origin O. Gradient arrows show direction only 
+      (arrow lengths not to scale).
+    </p>
+  </div>
+
+  <div>
+    <p>
+      Each equality constraint represents a plane in 3D. Their
+      intersection forms a line containing all feasible points.
+      The objective function represents squared distance from
+      the origin. Thus, the minimum occurs at the feasible point
+      closest to the origin.
+    </p>
+
+    <p>The optimal solution is:</p>
+    <div class="eq"><b>x</b>* = (3, 1, 2), &nbsp; f(<b>x</b>*) = 14</div>
+
+    <p>
+      At the optimum, the objective gradient is a linear
+      combination of the two constraint gradients:
+    </p>
+    <div class="eq">∇f = λ<sub>1</sub>∇h<sub>1</sub> + λ<sub>2</sub>∇h<sub>2</sub></div>
+
+    <p>
+      Since ∇f = (6, 2, 4), ∇h<sub>1</sub> = (1, 1, 1), and
+      ∇h<sub>2</sub> = (1, −1, 0), we obtain:
+    </p>
+    <div class="eq">λ<sub>1</sub> = 4, &nbsp; λ<sub>2</sub> = 2</div>
+
+    <p>
+      <b>Why is ∇f a combination of ∇h<sub>1</sub> and ∇h<sub>2</sub>?</b>
+      The feasible line has direction
+      d = ∇h<sub>1</sub> × ∇h<sub>2</sub> = (1, 1, −2), and
+      ∇f · d = 6 + 2 − 8 = 0. So ∇f is perpendicular to the feasible
+      line, which means it lies in the span of the two constraint normals.
+    </p>
+
+    <p>
+      Here λ<sub>1</sub> is the rate at which the minimum objective value changes
+      with the right-hand side of h<sub>1</sub> (the 6), and λ<sub>2</sub> is the
+      rate for the right-hand side of h<sub>2</sub> (the 2), with the other held fixed.
+    </p>
+    <p class="muted">
+      Sign convention: L = f − λ<sub>1</sub>h<sub>1</sub> − λ<sub>2</sub>h<sub>2</sub>.
+      With L = f + λ<sub>1</sub>h<sub>1</sub> + λ<sub>2</sub>h<sub>2</sub> the signs of the
+      multipliers flip.
+    </p>
+  </div>
+</div>
+
+  <h2>What do the two multipliers tell us?</h2>
+
+  <p>
+    Let P and Q denote the right-hand sides of the two constraints:
+  </p>
+
+  <div class="eq">
+    x₁ + x₂ + x₃ = P
+    <br>
+    x₁ − x₂ = Q
+  </div>
+
+  <p>
+    The minimum objective value as a function of P and Q is:
+  </p>
+
+  <div class="eq">
+    f*(P, Q) = P²/3 + Q²/2
+  </div>
+
+  <p>
+    At P = 6 and Q = 2, the two multipliers are:
+  </p>
+
+  <div class="eq">
+    λ₁ = ∂f*/∂P = 4
+    <br>
+    λ₂ = ∂f*/∂Q = 2
+  </div>
+
+  <p>
+    Therefore, near the current constraint values:
+  </p>
+
+  <ul>
+    <li>
+      Increasing P by one unit increases the minimum objective
+      value by approximately 4.
+    </li>
+    <li>
+      Increasing Q by one unit increases the minimum objective
+      value by approximately 2.
+    </li>
+  </ul>
+
+  <p>
+    <b>Key takeaway:</b> With multiple equality constraints, each
+    Lagrange multiplier measures the instantaneous sensitivity
+    of the optimal objective value to the right-hand side of its
+    corresponding constraint, while the other right-hand sides
+    remain fixed.
+  </p>
+
 </section>
 
 
+<!-- Tab 3: Visual illustration--> 
 <section id="interact" role="tabpanel" aria-labelledby="t-interact" hidden>
   <h1>Try it yourself</h1>
   <p class="lead">Drag the point along the constraint line, or change the perimeter. Watch ∇f and ∇h become parallel at the optimum, and see how the best area responds to changes in the perimeter. Arrows show direction only; their lengths are fixed.</p>
@@ -178,7 +475,7 @@ details .eq{font-size:1rem}
   </div> -->
 </section>
 
-
+<!-- Tab 4: Exercises --> 
 <section id="exercises" role="tabpanel" aria-labelledby="t-exercises" hidden>
   <h1>Exercises</h1>
   <p class="lead">Type your answer, press Check (or Enter), then open the detailed answer to compare your work.</p>
@@ -485,7 +782,7 @@ function draw(cv,P,pts,hiC){
 
 // ---- Tab 2
 var cv1=document.getElementById('cv1');
-function draw1(){draw(cv1,100,[{x:25,y:25,label:'optimum: \u03c0 = 12.5'},{x:10,y:40,label:'not optimal'}],625);}
+function draw1(){draw(cv1,100,[{x:25,y:25,label:'       optimum: \u2137 = 12.5'},{x:10,y:40,label:'         not optimal'}],625);}
 
 // ---- Tab 3
 
