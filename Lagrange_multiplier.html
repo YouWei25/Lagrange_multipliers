@@ -57,7 +57,8 @@ input[type=range]{width:100%;accent-color:var(--g)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}
 td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
 .status{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600}
-.status.on{border-color:var(--ok);color:var(--ok)}
+/* .status.on{border-color:var(--ok);color:var(--ok)} */
+.status.on {background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
 .answer{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .answer input{flex:1 1 140px;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .answer input:focus-visible,.answer button:focus-visible,summary:focus-visible{outline:2px solid var(--f);outline-offset:2px}
@@ -67,6 +68,7 @@ td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 summary{cursor:pointer;font-weight:600;color:var(--f)}
 details .eq{font-size:1rem}
+.status.optimum { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
 </style>
 </head>
 <body>
@@ -442,11 +444,28 @@ details .eq{font-size:1rem}
 
 <!-- Tab 3: Visual illustration--> 
 <section id="interact" role="tabpanel" aria-labelledby="t-interact" hidden>
-  <h1>Try it yourself</h1>
+  <h1>Try it yourself in 2D</h1>
   <p class="lead">Drag the point along the constraint line, or change the perimeter. Watch ∇f and ∇h become parallel at the optimum, and see how the best area responds to changes in the perimeter. Arrows show direction only; their lengths are fixed.</p>
 
   <div class="wrap two">
-    <canvas id="cv2" aria-label="Interactive constraint line with a draggable point and gradient arrows"></canvas>
+    <div>
+      <canvas id="cv2" aria-label="Interactive constraint line with a draggable point and gradient arrows"></canvas>
+
+      <div class="legend">
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid #C2410C"></i>Constraint h = 0
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#000000"></i>Current point
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid #1F6FB2"></i>∇f
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px dotted #C2410C"></i>∇h
+        </span>
+      </div>
+    </div>
 
     <div class="panel">
       <label for="pos">Position on the line: x<sub>1</sub> = <span id="posv"></span></label>
@@ -461,18 +480,157 @@ details .eq{font-size:1rem}
         <tr><td>∇f</td><td id="o-gf"></td></tr>
         <tr><td>∇h</td><td id="o-gg"></td></tr>
         <tr><td>Componentwise ∇f / ∇h</td><td id="o-l"></td></tr>
-        <tr><td>Residual |∇f − π∇h|</td><td id="o-res"></td></tr>
+        <tr><td>Residual |∇f − λ∇h|</td><td id="o-res"></td></tr>
         <tr><td>Best possible area (P/4)²</td><td id="o-best"></td></tr>
-        <tr><td>Marginal value, π* = P/8</td><td id="o-cost"></td></tr>
+        <tr><td>Marginal value, λ* = P/8</td><td id="o-cost"></td></tr>
       </table>
 
       <div class="status" id="status"></div>
     </div>
   </div>
 
-  <!-- <div class="note">
-    Try P = 100, then P = 101. The best area increases from 625 to 637.5625, a gain of 12.5625. The multiplier at P = 100 is π* = 12.5, which predicts an approximate increase of 12.5 for a one-unit increase in the perimeter.
-  </div> -->
+  <div class="note">
+    At the optimum, the objective gradient is parallel to the constraint
+    gradient: ∇f = λ∇h. The multiplier λ also measures the instantaneous
+    sensitivity of the best area to a change in the perimeter P.
+  </div>
+
+  
+  <hr>
+
+  <h1>Try it yourself in 3D</h1>
+
+  <p class="lead">
+    Move the point along the feasible line, or change the right-hand
+    sides of the two constraints. Watch how the objective gradient
+    relates to both constraint gradients at the optimum.
+    Arrows show direction only (fixed length).
+  </p>
+
+  <p>Minimize:</p>
+  <div class="eq">
+    f(<b>x</b>) = x<sub>1</sub>² + x<sub>2</sub>² + x<sub>3</sub>²
+  </div>
+
+  <p>Subject to:</p>
+  <div class="eq">
+    h<sub>1</sub>(<b>x</b>) =
+    x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> − P = 0
+    <br>
+    h<sub>2</sub>(<b>x</b>) =
+    x<sub>1</sub> − x<sub>2</sub> − Q = 0
+  </div>
+
+  <div class="wrap two">
+    <div>
+      <canvas id="cv3" width="700" height="420"
+        aria-label="3D projection of the feasible line, current point, optimal point, and gradient directions">
+      </canvas>
+
+      <div class="legend">
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:12px;height:12px;border:1.5px solid #3B82F6;background:rgba(59,130,246,.18);border-radius:2px"></i>Constraint h₁ = 0
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:12px;height:12px;border:1.5px solid #E59A36;background:rgba(229,154,54,.18);border-radius:2px"></i>Constraint h₂ = 0
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid #16A34A"></i>Feasible line
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c62929"></i>Current point
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid currentColor"></i>∇f
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid #3B82F6"></i>∇h₁
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px">
+          <i style="display:inline-block;width:20px;height:0;border-top:3.5px solid #E59A36"></i>∇h₂
+        </span>
+      </div>
+
+      <p class="muted">
+        The two constraint planes intersect in a line. The minimum
+        occurs at the point on this line closest to the origin.
+      </p>
+    </div>
+
+    <div class="panel">
+
+      <label for="pos3">
+        Position on the feasible line:
+        <span id="pos3v"></span>
+      </label>
+      <input id="pos3" type="range"
+        min="-3" max="3" step="0.05" value="1.5">
+
+      <label for="p3">
+        RHS of constraint 1 (P):
+        <span id="p3v"></span>
+      </label>
+      <input id="p3" type="range"
+        min="3" max="9" step="0.1" value="6">
+
+      <label for="q3">
+        RHS of constraint 2 (Q):
+        <span id="q3v"></span>
+      </label>
+      <input id="q3" type="range"
+        min="-2" max="4" step="0.1" value="2">
+
+      <table>
+        <tr>
+          <td>Point (x₁, x₂, x₃)</td>
+          <td id="o3-p"></td>
+        </tr>
+        <tr>
+          <td>Objective f(x)</td>
+          <td id="o3-f"></td>
+        </tr>
+        <tr>
+          <td>∇f</td>
+          <td id="o3-gf"></td>
+        </tr>
+        <tr>
+          <td>∇h₁</td>
+          <td id="o3-g1"></td>
+        </tr>
+        <tr>
+          <td>∇h₂</td>
+          <td id="o3-g2"></td>
+        </tr>
+        <tr>
+          <td>λ₁</td>
+          <td id="o3-l1"></td>
+        </tr>
+        <tr>
+          <td>λ₂</td>
+          <td id="o3-l2"></td>
+        </tr>
+        <tr>
+          <td>Residual ‖∇f − λ₁∇h₁ − λ₂∇h₂‖</td>
+          <td id="o3-res"></td>
+        </tr>
+        <tr>
+          <td>Minimum possible objective</td>
+          <td id="o3-best"></td>
+        </tr>
+      </table>
+
+      <div class="status" id="status3"></div>
+    </div>
+  </div>
+
+  <div class="note">
+    At the optimum, the objective gradient is a linear combination
+    of the two constraint gradients:
+    ∇f = λ₁∇h₁ + λ₂∇h₂.
+    The multipliers also measure the instantaneous sensitivity
+    of the minimum objective value to changes in P and Q.
+  </div>
+
 </section>
 
 <!-- Tab 4: Exercises --> 
@@ -782,7 +940,10 @@ function draw(cv,P,pts,hiC){
 
 // ---- Tab 2
 var cv1=document.getElementById('cv1');
-function draw1(){draw(cv1,100,[{x:25,y:25,label:'       optimum: \u2137 = 12.5'},{x:10,y:40,label:'         not optimal'}],625);}
+function draw1(){
+  draw(cv1,100,[{x:25,y:25,label:'       optimum: \u2137 = 12.5'},{x:10,y:40,label:'         not optimal'}],625);
+}
+
 
 // ---- Tab 3
 
@@ -844,7 +1005,7 @@ function draw2() {
 
   // Check whether the point is approximately at the optimum
   var xStar = P / 4;
-  var near = Math.abs(x - xStar) < 0.05;
+  var near = Math.abs(x - xStar) < 0.1;
 
   st.className = 'status' + (near ? ' on' : '');
 
@@ -852,7 +1013,7 @@ function draw2() {
     st.textContent =
       'Gradients are approximately parallel: near the constrained maximum. ' +
       'Area = ' + f2(x * y) +
-      ', π = ' + f2(pi) + '.';
+      ', ℷ = ' + f2(pi) + '.';
   } else {
     st.textContent =
       'Gradients are not parallel yet, so the point is not at the constrained maximum. ' +
@@ -908,6 +1069,348 @@ cv2.addEventListener('lostpointercapture', function() {
 // Slider interaction
 pos.addEventListener('input', draw2);
 per.addEventListener('input', draw2);
+
+
+(function () {
+  const canvas = document.getElementById("cv3");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  const pos = document.getElementById("pos3");
+  const pSlider = document.getElementById("p3");
+  const qSlider = document.getElementById("q3");
+
+  const fmt = (v) => Number(v).toFixed(2);
+  const vector = (v) => "(" + v.map(fmt).join(", ") + ")";
+
+  /* ---------- canvas size: measured from its real box, never stretched ---------- */
+  let W = 700, H = 480, dpr = 1, FS = 13;
+  canvas.style.display = "block";
+  canvas.style.width = "100%";
+  canvas.style.maxWidth = "800px";
+
+  /* ---------- colours (same scheme as the static figure) ---------- */
+  const COL = {
+    h1: "#3B82F6",
+    h2: "#E59A36",
+    line: "#16A34A",
+    point: "#DC2626",
+    dist: "#6B7280"
+  };
+
+  /* ---------- small vector helpers ---------- */
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const add = (a, b, k) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+
+  /* ---------- geometry of the problem ---------- */
+  const D = [1, 1, -2];                    // direction of the feasible line
+  const LINE_HALF = 3.3;                   // drawn half-length (slider range is +-3)
+  const optimumFor = (P, Q) => [P / 3 + Q / 2, P / 3 - Q / 2, P / 3];
+
+  /* ---------- camera: orthographic, azimuth THETA, elevation PHI ---------- */
+  const THETA = (-45 * Math.PI) / 180;
+  const PHI = (55 * Math.PI) / 180;
+  const R = [-Math.sin(THETA), Math.cos(THETA), 0];
+  const U = [
+    -Math.sin(PHI) * Math.cos(THETA),
+    -Math.sin(PHI) * Math.sin(THETA),
+    Math.cos(PHI)
+  ];
+  const proj = (v) => [dot(R, v), -dot(U, v)];   // y points down, like the canvas
+
+  /* ---------- fixed view: fit the whole slider range once ---------- */
+  const PLANES = [
+    { name: "h₁ = 0", color: COL.h1, w: [1, -1, 0], b: 1.4 },
+    { name: "h₂ = 0", color: COL.h2, w: [1, 1, 0], b: 1.4 }
+  ];
+  const AXIS_LEN = 4.5;
+
+  const extremes = [[0, 0, 0]];
+  [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((e) =>
+    extremes.push(e.map((c) => c * AXIS_LEN))
+  );
+  [3, 9].forEach((P) =>
+    [-2, 4].forEach((Q) => {
+      const o = optimumFor(P, Q);
+      [-1, 1].forEach((sd) =>
+        PLANES.forEach((pl) =>
+          [-1, 1].forEach((sw) =>
+            extremes.push(add(add(o, D, sd * LINE_HALF), pl.w, sw * pl.b))
+          )
+        )
+      );
+    })
+  );
+  const ex = extremes.map(proj);
+  const minX = Math.min(...ex.map((p) => p[0]));
+  const maxX = Math.max(...ex.map((p) => p[0]));
+  const minY = Math.min(...ex.map((p) => p[1]));
+  const maxY = Math.max(...ex.map((p) => p[1]));
+
+  let SCALE = 1, OX = 0, OY = 0;
+  function layout() {
+    const PAD = Math.max(22, W * 0.05);
+    SCALE = Math.min((W - 2 * PAD) / (maxX - minX), (H - 2 * PAD) / (maxY - minY));
+    OX = W / 2 - (SCALE * (minX + maxX)) / 2;
+    OY = H / 2 - (SCALE * (minY + maxY)) / 2;
+  }
+  const toScreen = (v) => {
+    const p = proj(v);
+    return { x: OX + SCALE * p[0], y: OY + SCALE * p[1] };
+  };
+
+  function resize() {
+    const cssW = Math.round(
+      canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 700
+    );
+    W = Math.min(cssW, 800);
+    H = Math.round(W * (W < 560 ? 0.95 : 0.69));   // squarer on narrow screens
+    FS = W < 560 ? 12 : 13;
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + "px";
+    layout();
+  }
+
+  /* ---------- theme helpers (work in light and dark mode) ---------- */
+  function pageBackground() {
+    let el = canvas;
+    while (el) {
+      const c = getComputedStyle(el).backgroundColor;
+      if (c && c !== "transparent" && !/,\s*0\)$/.test(c)) return c;
+      el = el.parentElement;
+    }
+    return "#ffffff";
+  }
+
+  /* ---------- drawing primitives ---------- */
+  let ink = "#222";
+  let bg = "#fff";
+
+  function label(text, x, y, color, align, size) {
+    ctx.font = (size || FS) + "px system-ui, -apple-system, 'Segoe UI', sans-serif";
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = bg;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color || ink;
+    ctx.fillText(text, x, y);
+  }
+
+  function arrowHead(x, y, angle, color, size) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(
+      x - size * Math.cos(angle - Math.PI / 7),
+      y - size * Math.sin(angle - Math.PI / 7)
+    );
+    ctx.lineTo(
+      x - size * Math.cos(angle + Math.PI / 7),
+      y - size * Math.sin(angle + Math.PI / 7)
+    );
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Arrow of fixed pixel length in the projected direction of a 3D vector.
+  function drawGradient(from, v, color, name, width) {
+    const p = proj(v);
+    const len = Math.hypot(p[0], p[1]);
+    if (len < 1e-9) return;
+    const L = Math.round(Math.min(64, Math.max(40, W * 0.1)));
+    const ux = p[0] / len;
+    const uy = p[1] / len;
+    const end = { x: from.x + ux * L, y: from.y + uy * L };
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(end.x - ux * 6, end.y - uy * 6);
+    ctx.stroke();
+    arrowHead(end.x, end.y, Math.atan2(uy, ux), color, 12);
+
+    const right = ux >= 0;
+    label(name, end.x + ux * 8 + (right ? 3 : -3), end.y + uy * 8, color, right ? "left" : "right", FS + 1);
+  }
+
+  function drawPlane(pl, o) {
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sd, sw]) =>
+      toScreen(add(add(o, D, sd * LINE_HALF), pl.w, sw * pl.b))
+    );
+    ctx.beginPath();
+    corners.forEach((c, i) => (i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
+    ctx.closePath();
+    ctx.globalAlpha = 0.13;
+    ctx.fillStyle = pl.color;
+    ctx.fill();
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = pl.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawAxes() {
+    const o = toScreen([0, 0, 0]);
+    const names = ["x₁", "x₂", "x₃"];
+    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((e, i) => {
+      const tip = toScreen(e.map((c) => c * AXIS_LEN));
+      const ang = Math.atan2(tip.y - o.y, tip.x - o.x);
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.stroke();
+      arrowHead(tip.x, tip.y, ang, ink, 8);
+      ctx.globalAlpha = 1;
+      label(names[i], tip.x + 12 * Math.cos(ang), tip.y + 12 * Math.sin(ang), ink, "center", FS + 1);
+    });
+  }
+
+  /* ---------- main update (right-hand panel logic unchanged) ---------- */
+  function update() {
+    const s = Number(pos.value);
+    const P = Number(pSlider.value);
+    const Q = Number(qSlider.value);
+
+    const optimum = optimumFor(P, Q);
+    const x = add(optimum, D, s);
+    const f = x.reduce((sum, v) => sum + v * v, 0);
+
+    const gradF = x.map((v) => 2 * v);
+    const gradH1 = [1, 1, 1];
+    const gradH2 = [1, -1, 0];
+
+    const lambda1 = (2 * P) / 3;
+    const lambda2 = Q;
+
+    const residualVector = gradF.map(
+      (v, i) => v - lambda1 * gradH1[i] - lambda2 * gradH2[i]
+    );
+    const residual = Math.sqrt(residualVector.reduce((sum, v) => sum + v * v, 0));
+    const best = (P * P) / 3 + (Q * Q) / 2;
+
+    // document.getElementById("pos3v").textContent = fmt(s);
+    document.getElementById("p3v").textContent = fmt(P);
+    document.getElementById("q3v").textContent = fmt(Q);
+
+    document.getElementById("o3-p").textContent = vector(x);
+    document.getElementById("o3-f").textContent = fmt(f);
+    document.getElementById("o3-gf").textContent = vector(gradF);
+    document.getElementById("o3-g1").textContent = vector(gradH1);
+    document.getElementById("o3-g2").textContent = vector(gradH2);
+    document.getElementById("o3-l1").textContent = fmt(lambda1);
+    document.getElementById("o3-l2").textContent = fmt(lambda2);
+    document.getElementById("o3-res").textContent = fmt(residual);
+    document.getElementById("o3-best").textContent = fmt(best);
+
+    const status = document.getElementById("status3");
+    const atOptimum = Math.abs(s) < 0.001;
+    status.className = "status" + (atOptimum ? " optimum" : "");
+    status.textContent = atOptimum
+      ? "At the optimum! The gradient condition is satisfied."
+      : "Not at the optimum. Move the point toward the optimal point to reduce the objective value.";
+
+    draw(x, optimum, gradF, gradH1, gradH2, f, atOptimum);
+  }
+
+  function draw(x, optimum, gradF, gradH1, gradH2, f, atOptimum) {
+    ink = getComputedStyle(canvas).color || "#222";
+    bg = pageBackground();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. constraint planes (they shift when P and Q change)
+    drawPlane(PLANES[0], optimum);
+    drawPlane(PLANES[1], optimum);
+
+    // 2. axes
+    drawAxes();
+
+    // 3. feasible line = intersection of the two planes
+    const a = toScreen(add(optimum, D, -LINE_HALF));
+    const b = toScreen(add(optimum, D, LINE_HALF));
+    ctx.strokeStyle = COL.line;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    // 4. distance from the origin to the current point (this is what f measures)
+    const O = toScreen([0, 0, 0]);
+    const cur = toScreen(x);
+    const opt = toScreen(optimum);
+    ctx.strokeStyle = COL.dist;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(O.x, O.y);
+    ctx.lineTo(cur.x, cur.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.arc(O.x, O.y, 4, 0, 2 * Math.PI);
+    ctx.fill();
+    label("O", O.x - 10, O.y, ink, "right", FS + 1);
+
+    // readout pinned to the corner, so it never collides with the drawing
+    label("distance from O = " + fmt(Math.sqrt(f)), 10, 16, COL.dist, "left", FS);
+
+    // 5. optimum marker: only revealed once the point reaches it
+    if (atOptimum) {
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(opt.x, opt.y, 9, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 6. gradients at the current point
+    drawGradient(cur, gradH2, COL.h2, "∇h₂", 3);
+    drawGradient(cur, gradH1, COL.h1, "∇h₁", 3);
+    drawGradient(cur, gradF, ink, "∇f", 3.5);
+
+    ctx.fillStyle = COL.point;
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cur.x, cur.y, 6.5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // 7. labels (none at the optimum: the dot inside the ring says it all)
+    if (!atOptimum) {
+      label("Current point", cur.x - 14, cur.y - 14, COL.point, "right");
+    }
+  }
+
+  pos.addEventListener("input", update);
+  pSlider.addEventListener("input", update);
+  qSlider.addEventListener("input", update);
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { resize(); update(); }).observe(canvas);
+  } else {
+    window.addEventListener("resize", () => { resize(); update(); });
+  }
+  resize();
+  update();
+})();
 
 
 // ---- Tab 4

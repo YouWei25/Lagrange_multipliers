@@ -10,7 +10,9 @@ This section illustrates a two-dimensional and a three-dimensional optimization 
 
 ## **Tab 3: An interactive part**
 
-Users can adjust the two sliders on the right-hand side to explore different points along the constraint line, observe the gradients, and identify the optimal solution.
+Try in 2D: Users can adjust the two sliders on the right-hand side to explore different points along the constraint line, observe the gradients, and identify the optimal solution.
+
+Try it in 3D: Users can adjust three sliders to move the current point along the feasible line and change the right-hand sides of the two constraints. They can observe how the objective and constraint gradients relate to each other and identify the optimal solution.
 
 ## **Tab 4: 2 exercises**
 
