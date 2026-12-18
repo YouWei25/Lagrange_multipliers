@@ -15,3 +15,5 @@ Users can adjust the two sliders on the right-hand side to explore different poi
 ## **Tab 4: 2 exercises**
 
 This section contains two short exercises. Users can enter their answers in the input boxes and receive immediate feedback ("Congrats!" or "Try again!"). Detailed solutions are also provided below each exercise.
+
+**Note:** Answers within an absolute error of 0.05 are accepted. This tolerance is intended to avoid confusion caused by rounding differences. For example, if the correct answer is 0.769, answers such as 0.8 and 0.77 are also accepted.
