@@ -186,7 +186,10 @@ details .eq{font-size:1rem}
   <!-- Exercise 1: Easy exercise with one constraint -->
   <div class="ex" data-ans="8">
     <h3>Exercise 1</h3>
-    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + x<sub>2</sub>² subject to h(<b>x</b>) = x<sub>1</sub> + x<sub>2</sub> − 4 = 0.</p>
+    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + x<sub>2</sub>² subject to:</p>
+    <div class="eq">
+      h(<b>x</b>) = x<sub>1</sub> + x<sub>2</sub> − 4 = 0
+    </div>    
     <p><b>What is the optimal objective value f(<b>x</b>*)?</b></p>
     <div class="answer"><input type="number" step="any" inputmode="decimal" aria-label="Answer to exercise 1" placeholder="Your answer"><button type="button" class="chk">Check</button></div>
     <div class="fb" aria-live="polite"></div>
@@ -202,7 +205,10 @@ details .eq{font-size:1rem}
   <!-- Exercise 2: Easy exercise with one constraint -->
   <div class="ex" data-ans="8">
     <h3>Exercise 2</h3>
-    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + 2x<sub>2</sub>² subject to h(<b>x</b>) = x<sub>1</sub> − x<sub>2</sub> − 6 = 0.</p>
+    <p>Minimize f(<b>x</b>) = x<sub>1</sub>² + 2x<sub>2</sub>² subject to:</p>
+    <div class="eq">
+      h(<b>x</b>) = x<sub>1</sub> − x<sub>2</sub> − 6 = 0
+    </div>    
     <p><b>What is the Lagrange multiplier π, the cost of enforcing the constraint?</b></p>
     <div class="answer"><input type="number" step="any" inputmode="decimal" aria-label="Answer to exercise 2" placeholder="Your answer"><button type="button" class="chk">Check</button></div>
     <div class="fb" aria-live="polite"></div>
@@ -217,9 +223,64 @@ details .eq{font-size:1rem}
   </div>
 
   
-<!-- Exercise 3: Two linear constraints -->
+  <!-- Exercise 3: One nonlinear constraint -->
+  <div class="ex" data-ans="1">
+    <h3>Exercise 3</h3>
+    <p>Minimize f(x) = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> subject to:</p>
+    <div class="eq">
+      x<sub>1</sub><sup>2</sup> + 4x<sub>2</sub><sup>2</sup> = 4
+    </div>
+    <p><b>What is the minimum objective value f(x*)?</b></p>
+    <div class="answer">
+      <input type="number" step="any" inputmode="decimal"
+        aria-label="Answer to exercise 6" placeholder="Your answer">
+      <button type="button" class="chk">Check</button>
+    </div>
+    <div class="fb" aria-live="polite"></div>
+    <details>
+      <summary>Show detailed answer</summary>
+
+      <p><b>Step 1: Set up the Lagrangian.</b></p>
+      <div class="eq">
+        L = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup>
+        − λ(x<sub>1</sub><sup>2</sup> + 4x<sub>2</sub><sup>2</sup> − 4)
+      </div>
+
+      <p><b>Step 2: Derive the first-order conditions.</b></p>
+      <div class="eq">
+        ∂L/∂x<sub>1</sub> = 2x<sub>1</sub> − 2λx<sub>1</sub> = 0<br>
+        ∂L/∂x<sub>2</sub> = 2x<sub>2</sub> − 8λx<sub>2</sub> = 0<br>
+      </div>
+
+      <p><b>Step 3: Solve the first-order conditions.</b></p>
+      <p>From the first two conditions:</p>
+      <div class="eq">
+        x<sub>1</sub>(1 − λ) = 0<br>
+        x<sub>2</sub>(1 − 4λ) = 0
+      </div>
+      <p>Since both variables cannot be zero at the same time due to the constraint, we obtain two cases:</p>
+      <div class="eq">
+        Case 1: x<sub>2</sub> = 0<br>
+        x<sub>1</sub><sup>2</sup> = 4<br>
+        f(x) = 4<br><br>
+        Case 2: x<sub>1</sub> = 0<br>
+        4x<sub>2</sub><sup>2</sup> = 4<br>
+        f(x) = 1
+      </div>
+
+      <p><b>Step 4: Identify the minimum.</b></p>
+      <div class="eq">
+        f<sub>min</sub> = <b>1</b><br>
+        x* = (0, ±1)
+      </div>
+      <p><b>Answer: 1 (minimum).</b> The maximum objective value is 4, attained at (±2, 0).</p>
+    </details>
+  </div>
+
+
+<!-- Exercise 4: Two linear constraints -->
 <div class="ex" data-ans="14">
-  <h3>Exercise 3</h3>
+  <h3>Exercise 4</h3>
   <p>Minimize f(x) = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> subject to:</p>
   <div class="eq">
     x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 6<br>
@@ -253,9 +314,9 @@ details .eq{font-size:1rem}
   </details>
 </div>
 
-<!-- Exercise 4: Two nonlinear constraints -->
+<!-- Exercise 5: Two nonlinear constraints -->
 <div class="ex" data-ans="0.7698003589">
-  <h3>Exercise 4</h3>
+  <h3>Exercise 5</h3>
   <p>Maximize f(x) = x<sub>1</sub>x<sub>2</sub>x<sub>3</sub> subject to:</p>
   <div class="eq">
     x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> = 3<br>
@@ -307,9 +368,9 @@ details .eq{font-size:1rem}
   </details>
 </div>
 
-<!-- Exercise 5: Two linear and one nonlinear constraint -->
+<!-- Exercise 6: Two linear and one nonlinear constraint -->
 <div class="ex" data-ans="14">
-  <h3>Exercise 5</h3>
+  <h3>Exercise 6</h3>
   <p>Minimize f(x) = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> subject to:</p>
   <div class="eq">
     x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 6<br>
